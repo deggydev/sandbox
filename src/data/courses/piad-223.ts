@@ -656,10 +656,10 @@ Observaciones: ______________________________`, language: "text", notes: "" },
           slides: [
             { id: "sp12-t-1", type: "cover", title: "Plan de Sesión", subtitle: "Conocimiento Teórico", notes: "" },
             { id: "sp12-t-1a", type: "title", title: "Tareas", content: "HT-04 Gestiona datos mediante sentencias SQL", notes: "" },
-            { id: "sp12-t-1b", type: "text", title: "Semana 12", content: "Gestión y consulta de datos mediante SQL.\n\nDurante esta semana el estudiante comprenderá el uso de Oracle Application Express como entorno para trabajar con sentencias SQL. Se estudiarán los fundamentos del lenguaje de definición de datos DDL y del lenguaje de manipulación de datos DML, así como las consultas SELECT, los filtros mediante WHERE, el ordenamiento con ORDER BY y la unión de tablas mediante diferentes tipos de JOIN.", notes: "" },
+            { id: "sp12-t-1b", type: "text", title: "Semana 12", content: "Gestión y consulta de datos mediante SQL.\n\nDurante esta semana el estudiante comprenderá el uso de Oracle Application Express como entorno para trabajar con sentencias SQL. Se estudiarán los fundamentos del lenguaje de definición de datos DDL, incluyendo la creación y modificación de columnas, y del lenguaje de manipulación de datos DML, así como las consultas SELECT, los filtros mediante WHERE, el ordenamiento con ORDER BY y la unión de tablas mediante diferentes tipos de JOIN.", notes: "" },
             { id: "sp12-t-2", type: "title", title: "Objetivo General", content: "Comprender el uso de sentencias SQL para crear estructuras, manipular registros y consultar información dentro de una base de datos relacional en Oracle Application Express.", notes: "" },
             { id: "sp12-t-3", type: "text", title: "Objetivos Específicos", content: "• Identificar la finalidad de Oracle Application Express y los principales grupos de sentencias SQL.\n• Comprender el uso de DDL y DML para crear estructuras y gestionar registros.\n• Reconocer el uso de SELECT, WHERE y ORDER BY para recuperar y organizar información.\n• Comprender los tipos de JOIN utilizados para relacionar datos entre tablas.", notes: "" },
-            { id: "sp12-t-4", type: "text", title: "Temas Teóricos a Tratar", content: "• Oracle Application Express APEX.\n• Lenguaje de Definición de Datos DDL.\n• Lenguaje de Manipulación de Datos DML.\n• Sentencia SELECT para recuperación de información.\n• Filtros mediante cláusula WHERE.\n• Ordenamiento de resultados mediante ORDER BY.\n• Tipos de JOIN y relaciones físicas entre tablas.\n• Lógica booleana aplicada a filtros de búsqueda.\n• Confidencialidad en el acceso a datos sensibles.", notes: "" }
+            { id: "sp12-t-4", type: "text", title: "Temas Teóricos a Tratar", content: "• Oracle Application Express APEX.\n• Lenguaje de Definición de Datos DDL.\n• CREATE TABLE, ALTER TABLE y restricciones.\n• Agregar, modificar, renombrar y eliminar columnas.\n• Lenguaje de Manipulación de Datos DML.\n• Sentencia SELECT para recuperación de información.\n• Filtros mediante cláusula WHERE.\n• Ordenamiento de resultados mediante ORDER BY.\n• Tipos de JOIN y relaciones físicas entre tablas.\n• Lógica booleana aplicada a filtros de búsqueda.\n• Confidencialidad en el acceso a datos sensibles.", notes: "" }
           ]
         },
         workshop: {
@@ -678,91 +678,190 @@ Observaciones: ______________________________`, language: "text", notes: "" },
           { id: "w12-t-1", type: "cover", title: "Gestión y Consulta de Datos mediante SQL", subtitle: "Conocimiento Teórico - Semana 12", notes: "" },
           { id: "w12-t-2", type: "interactive-list", title: "¿Qué aprenderemos en esta semana?", items: ["Oracle Application Express (APEX).", "Lenguaje de Definición de Datos (DDL).", "Lenguaje de Manipulación de Datos (DML).", "Consultas mediante SELECT.", "Filtros mediante WHERE y lógica booleana.", "Ordenamiento mediante ORDER BY.", "Relaciones entre tablas mediante JOIN.", "Confidencialidad en el acceso a datos sensibles."], notes: "" },
           { id: "w12-t-3", type: "callout", calloutType: "tip", title: "SQL en Oracle APEX", content: "Oracle Application Express proporciona un entorno para ejecutar sentencias <span class='hl-callout'>SQL</span>, crear estructuras, gestionar registros y consultar información almacenada en una base de datos relacional.", notes: "" },
-          { id: "w12-t-4", type: "text", title: "DDL — Definición de Estructuras", content: "El lenguaje de definición de datos permite crear y modificar las estructuras de la base de datos. Una tabla define columnas, tipos de datos y restricciones.", code: `CREATE TABLE cliente (
+          { id: "w12-t-3b", type: "text", title: "Cómo leer una consulta SQL", content: "Una consulta se lee de forma estructurada. Primero se indica qué columnas se necesitan, después de qué tabla se obtienen, qué filas cumplen la condición y cómo se ordenan los resultados.", code: `SELECT columnas
+FROM tabla
+WHERE condicion
+ORDER BY columna ASC;
+
+-- Ejemplo de lectura:
+-- 1. SELECT: datos que se mostrarán
+-- 2. FROM: tabla de origen
+-- 3. WHERE: filas que cumplen la condición
+-- 4. ORDER BY: orden del resultado`, language: "sql", notes: "" },
+          { id: "w12-t-4", type: "text", title: "DDL — Crear una tabla paso a paso", content: "DDL define la estructura de la base de datos. En <b>CREATE TABLE</b> se declaran el nombre de la tabla, las columnas, los tipos de datos y las restricciones. La sentencia termina con punto y coma.", code: `CREATE TABLE cliente (
     id_cliente NUMBER PRIMARY KEY,
     nombre     VARCHAR2(80),
     correo     VARCHAR2(120)
 );
 
-CREATE TABLE pedido (
-    id_pedido NUMBER PRIMARY KEY,
-    fecha     DATE,
-    estado    VARCHAR2(20),
+-- Tabla creada:
+-- id_cliente: identificador único
+-- nombre: texto de hasta 80 caracteres
+-- correo: texto de hasta 120 caracteres`, language: "sql", notes: "" },
+          { id: "w12-t-4b", type: "text", title: "DDL — Relacionar tablas con PK y FK", content: "La clave primaria identifica cada fila. La clave foránea conecta una tabla con otra y debe referenciar una clave primaria existente. Esta relación protege la integridad de los datos.", code: `CREATE TABLE pedido (
+    id_pedido  NUMBER PRIMARY KEY,
+    fecha      DATE,
+    estado     VARCHAR2(20),
     id_cliente NUMBER,
     CONSTRAINT fk_pedido_cliente
         FOREIGN KEY (id_cliente)
-        REFERENCES cliente(id_cliente)
-);`, language: "sql", notes: "" },
-          { id: "w12-t-5", type: "text", title: "DML — Gestión de Registros", content: "El lenguaje de manipulación de datos permite insertar y modificar los registros almacenados en las tablas.", code: `-- Insertar registros
-INSERT INTO cliente (id_cliente, nombre, correo)
+    REFERENCES cliente(id_cliente)
+);
+
+-- PK: pedido.id_pedido
+-- FK: pedido.id_cliente
+-- Referencia: cliente.id_cliente`, language: "sql", notes: "" },
+          { id: "w12-t-4b2", type: "text", title: "DDL — Agregar PK con CONSTRAINT", content: "Una restricción nombrada permite identificar y administrar la clave primaria posteriormente. Usa <b>ALTER TABLE</b> cuando la tabla ya existe y todavía no tiene PK.", code: `-- Tabla sin clave primaria
+CREATE TABLE producto (
+    id_producto NUMBER,
+    nombre      VARCHAR2(80),
+    precio      NUMBER(10,2)
+);
+
+-- Agregar PK con nombre explícito
+ALTER TABLE producto
+ADD CONSTRAINT pk_producto
+PRIMARY KEY (id_producto);
+
+-- La constraint se llama PK_PRODUCTO`, language: "sql", notes: "" },
+          { id: "w12-t-4c", type: "text", title: "DDL — Agregar una columna", content: "<b>ALTER TABLE ... ADD</b> agrega una nueva columna a una tabla existente. La columna se incorpora con su tipo de dato y puede recibir valores en los registros nuevos.", code: `-- Agregar teléfono a CLIENTE
+ALTER TABLE cliente
+ADD telefono VARCHAR2(20);
+
+-- Agregar observación a PEDIDO
+ALTER TABLE pedido
+ADD observacion VARCHAR2(200);
+
+-- Verificar las nuevas columnas
+SELECT *
+FROM cliente;`, language: "sql", notes: "" },
+          { id: "w12-t-4d", type: "text", title: "DDL — Cambiar el tipo o tamaño", content: "<b>ALTER TABLE ... MODIFY</b> cambia la definición de una columna. Antes de ejecutarla, comprueba que los datos actuales sean compatibles con el nuevo tipo o tamaño.", code: `-- Aumentar el tamaño de NOMBRE
+ALTER TABLE cliente
+MODIFY nombre VARCHAR2(120);
+
+-- Cambiar el tamaño de ESTADO
+ALTER TABLE pedido
+MODIFY estado VARCHAR2(30);
+
+-- La reducción puede fallar si existen
+-- datos más largos que el nuevo tamaño.`, language: "sql", notes: "" },
+          { id: "w12-t-4e", type: "text", title: "DDL — Renombrar una columna", content: "<b>ALTER TABLE ... RENAME COLUMN</b> cambia el nombre de una columna sin cambiar su tipo de dato. Este es un ejemplo independiente: después del cambio, todas las consultas deben usar el nombre nuevo.", code: `-- Ejemplo independiente: CORREO a EMAIL
+ALTER TABLE cliente
+RENAME COLUMN correo TO email;
+
+-- Consultar usando el nuevo nombre
+SELECT id_cliente, nombre, email
+FROM cliente;`, language: "sql", notes: "" },
+          { id: "w12-t-4f", type: "text", title: "DDL — Eliminar una columna", content: "<b>ALTER TABLE ... DROP COLUMN</b> elimina una columna y sus datos. Esta operación debe realizarse solo después de confirmar que la información ya no es necesaria.", code: `-- Eliminar OBSERVACION de PEDIDO
+ALTER TABLE pedido
+DROP COLUMN observacion;
+
+-- Eliminar TELEFONO de CLIENTE
+ALTER TABLE cliente
+DROP COLUMN telefono;`, language: "sql", notes: "" },
+          { id: "w12-t-4g", type: "callout", calloutType: "warning", title: "Cambiar estructuras con cuidado", content: "DDL modifica la estructura de forma persistente. Antes de <b>MODIFY</b>, <b>RENAME COLUMN</b> o <b>DROP COLUMN</b>, revisa dependencias, datos existentes y consultas que podrían dejar de funcionar. Documenta cada cambio realizado.", code: `-- Secuencia recomendada
+SELECT * FROM cliente;
+
+ALTER TABLE cliente
+ADD telefono VARCHAR2(20);
+
+SELECT * FROM cliente;`, language: "sql", notes: "" },
+          { id: "w12-t-5", type: "text", title: "DML — INSERT para cargar registros", content: "DML manipula los datos almacenados. <b>INSERT INTO</b> indica la tabla y las columnas que recibirán valores. <b>VALUES</b> entrega un valor para cada columna en el mismo orden.", code: `INSERT INTO cliente (id_cliente, nombre, correo)
 VALUES (1, 'Ana Torres', 'ana@correo.com');
 
 INSERT INTO cliente (id_cliente, nombre, correo)
 VALUES (2, 'Luis Ramos', 'luis@correo.com');
 
--- Modificar un registro
+INSERT INTO pedido (id_pedido, fecha, estado, id_cliente)
+VALUES (101, DATE '2026-10-20', 'PENDIENTE', 1);`, language: "sql", notes: "" },
+          { id: "w12-t-5b", type: "text", title: "DML — UPDATE y DELETE con condición", content: "<b>UPDATE</b> modifica registros existentes. <b>DELETE</b> elimina registros. La cláusula <b>WHERE</b> es indispensable para limitar la operación a las filas correctas.", code: `-- Modificar un registro específico
 UPDATE cliente
 SET correo = 'ana.torres@correo.com'
-WHERE id_cliente = 1;`, language: "sql", notes: "" },
-          { id: "w12-t-6", type: "text", title: "SELECT — Recuperación de Información", content: "La sentencia SELECT recupera datos de una o varias columnas. El asterisco selecciona todas las columnas; también es posible indicar únicamente las necesarias.", code: `-- Todas las columnas
-SELECT *
-FROM cliente;
+WHERE id_cliente = 1;
 
--- Columnas específicas
-SELECT nombre, correo
-FROM cliente;
+-- Eliminar un pedido específico
+DELETE FROM pedido
+WHERE id_pedido = 101;
 
--- Datos de pedidos
-SELECT id_pedido, fecha, estado
-FROM pedido;`, language: "sql", notes: "" },
-          { id: "w12-t-7", type: "text", title: "WHERE y Lógica Booleana", content: "La cláusula WHERE filtra las filas que cumplen una condición. Los operadores AND, OR y NOT permiten combinar o negar condiciones de búsqueda.", code: `-- Una condición
+-- Nunca ejecutes UPDATE o DELETE sin revisar WHERE.`, language: "sql", notes: "" },
+          { id: "w12-t-5c", type: "callout", calloutType: "warning", title: "Cuidado con UPDATE y DELETE", content: "Una sentencia <b>UPDATE</b> o <b>DELETE</b> sin <b>WHERE</b> puede afectar todas las filas de la tabla. Antes de modificar datos, prueba primero la condición con un <b>SELECT</b> equivalente.", code: `-- Primero verifica las filas
 SELECT *
 FROM pedido
 WHERE estado = 'PENDIENTE';
 
--- Condiciones mediante AND
+-- Después modifica solo esas filas
+UPDATE pedido
+SET estado = 'ENVIADO'
+WHERE estado = 'PENDIENTE';`, language: "sql", notes: "" },
+          { id: "w12-t-6", type: "text", title: "SELECT — Elegir columnas y alias", content: "<b>SELECT</b> recupera información sin cambiar la tabla. Es preferible indicar las columnas necesarias en lugar de usar siempre el asterisco. Los alias hacen más claro el resultado.", code: `-- Todas las columnas
+SELECT *
+FROM cliente;
+
+-- Columnas específicas y alias
+SELECT nombre AS cliente,
+       correo AS contacto
+FROM cliente;
+
+-- Consulta de pedidos
+SELECT id_pedido AS pedido,
+       fecha,
+       estado
+FROM pedido;`, language: "sql", notes: "" },
+          { id: "w12-t-7", type: "text", title: "WHERE — Filtrar filas", content: "<b>WHERE</b> conserva únicamente las filas que cumplen una condición. <b>AND</b> exige que todas las condiciones sean verdaderas, <b>OR</b> permite una alternativa y <b>NOT</b> niega una condición.", code: `-- Igualdad
+SELECT id_pedido, estado
+FROM pedido
+WHERE estado = 'PENDIENTE';
+
+-- Todas las condiciones deben cumplirse
 SELECT *
 FROM pedido
 WHERE estado = 'PENDIENTE'
   AND id_cliente = 1;
 
--- Alternativas mediante OR
+-- Basta una de las alternativas
 SELECT *
 FROM pedido
 WHERE estado = 'PENDIENTE'
    OR estado = 'ENVIADO';`, language: "sql", notes: "" },
           { id: "w12-t-8", type: "quiz", title: "Comprueba el Filtro", question: "¿Qué cláusula permite recuperar únicamente las filas que cumplen una condición?", options: ["CREATE TABLE", "WHERE", "ORDER BY", "JOIN"], answer: "WHERE", explanation: "WHERE evalúa la condición indicada y conserva únicamente las filas que la cumplen.", notes: "" },
-          { id: "w12-t-9", type: "text", title: "ORDER BY — Ordenamiento", content: "ORDER BY organiza el resultado de una consulta. ASC ordena de forma ascendente y DESC de forma descendente.", code: `-- Orden ascendente
+          { id: "w12-t-8b", type: "quiz", title: "Comprueba DML", question: "¿Qué puede ocurrir si ejecutas UPDATE sin WHERE?", options: ["Solo cambia la primera fila", "Cambia todas las filas", "Crea una tabla nueva", "Une dos tablas"], answer: "Cambia todas las filas", explanation: "Sin WHERE, UPDATE aplica el nuevo valor a todas las filas de la tabla.", notes: "" },
+          { id: "w12-t-9", type: "text", title: "ORDER BY — Ordenar resultados", content: "<b>ORDER BY</b> organiza las filas después de recuperarlas. <b>ASC</b> ordena de menor a mayor o de A a Z; <b>DESC</b> invierte el orden. Primero se filtra y después se ordena.", code: `-- Ordenar clientes por nombre
 SELECT nombre, correo
 FROM cliente
 ORDER BY nombre ASC;
 
--- Orden descendente
+-- Ordenar pedidos recientes primero
 SELECT id_pedido, fecha, estado
 FROM pedido
 ORDER BY fecha DESC;
 
--- Filtrar y luego ordenar
+-- WHERE antes de ORDER BY
 SELECT id_pedido, fecha
 FROM pedido
 WHERE estado = 'PENDIENTE'
 ORDER BY fecha DESC;`, language: "sql", notes: "" },
-          { id: "w12-t-10", type: "text", title: "JOIN — Relación entre Tablas", content: "JOIN combina información relacionada mediante las claves físicas de las tablas. INNER JOIN muestra coincidencias; LEFT JOIN conserva todas las filas de la tabla izquierda; RIGHT JOIN conserva todas las filas de la tabla derecha.", code: `-- Relación física
-CLIENTE.ID_CLIENTE (PK)
-          |
-          +---- PEDIDO.ID_CLIENTE (FK)
-
--- Coincidencias entre clientes y pedidos
-SELECT c.nombre, p.id_pedido, p.estado
+          { id: "w12-t-10", type: "text", title: "INNER JOIN — Solo coincidencias", content: "<b>INNER JOIN</b> combina filas cuando la clave primaria y la clave foránea coinciden. Los alias <b>c</b> y <b>p</b> identifican las tablas y evitan escribir sus nombres completos.", code: `-- CLIENTE.ID_CLIENTE = PEDIDO.ID_CLIENTE
+SELECT c.nombre AS cliente,
+       p.id_pedido AS pedido,
+       p.estado
 FROM cliente c
 INNER JOIN pedido p
-    ON c.id_cliente = p.id_cliente;
-
--- Todos los clientes, incluso sin pedidos
-SELECT c.nombre, p.id_pedido
+    ON c.id_cliente = p.id_cliente;`, language: "sql", notes: "" },
+          { id: "w12-t-10b", type: "text", title: "LEFT JOIN — Conservar la tabla izquierda", content: "<b>LEFT JOIN</b> conserva todos los clientes, incluso aquellos que todavía no tienen pedidos. Cuando no existe coincidencia, las columnas de <b>pedido</b> aparecen sin valor.", code: `SELECT c.nombre AS cliente,
+       p.id_pedido AS pedido,
+       p.estado
 FROM cliente c
 LEFT JOIN pedido p
     ON c.id_cliente = p.id_cliente;`, language: "sql", notes: "" },
+          { id: "w12-t-10c", type: "text", title: "Consulta integradora", content: "Esta consulta combina las operaciones de recuperación, relación, filtrado y ordenamiento. Lee cada cláusula y describe qué información devuelve.", code: `SELECT c.nombre AS cliente,
+       p.id_pedido AS pedido,
+       p.fecha,
+       p.estado
+FROM cliente c
+INNER JOIN pedido p
+    ON c.id_cliente = p.id_cliente
+WHERE p.estado = 'PENDIENTE'
+ORDER BY p.fecha DESC;`, language: "sql", notes: "" },
           { id: "w12-t-11", type: "callout", calloutType: "warning", title: "Confidencialidad de los Datos", content: "Las consultas deben recuperar únicamente la información necesaria. El acceso a datos sensibles requiere aplicar criterios de <span class='hl-callout'>confidencialidad</span> y evitar mostrar o modificar información que no corresponda al propósito de la consulta.", notes: "" },
           { id: "w12-t-12", type: "closing", title: "Fin de la teoría", subtitle: "¿Preguntas antes de crear, cargar y consultar datos en Oracle APEX?", notes: "" }
         ]
