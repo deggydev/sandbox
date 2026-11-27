@@ -1,0 +1,423 @@
+/* =========================================================================
+   StepSlide (type: 'steps'): diapositiva por pasos con figuras SVG.
+   Todo usa las variables del tema; cada figura recibe --c (su color) e
+   --ink (el mismo color, legible como texto en temas claros y oscuros).
+   ========================================================================= */
+
+.st-slide {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 1.6vh, 1.25rem);
+  height: 100%;
+  min-height: 0;
+  padding: 1rem;
+}
+
+@media (min-width: 640px) {
+  .st-slide { padding: 1.5rem 2rem 1rem; }
+}
+
+@media (min-width: 1024px) {
+  .st-slide { padding: 1.5rem 3rem 0.9rem; }
+}
+
+.st-accent {
+  font-style: italic;
+  color: var(--color-app-primary);
+}
+
+/* ---------- Escenario + nota ---------- */
+
+.st-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .st-body {
+    grid-template-columns: minmax(0, 2.2fr) minmax(15rem, 1fr);
+    gap: 2.25rem;
+  }
+}
+
+.st-stage {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: var(--st-ratio, 9 / 5);
+}
+
+@media (min-width: 1024px) {
+  .st-stage {
+    aspect-ratio: auto;
+    height: 100%;
+  }
+}
+
+.st-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  font-family: inherit;
+}
+
+.st-note {
+  border-left: 3px solid var(--color-app-primary);
+  padding: 0.25rem 0 0.25rem 1.1rem;
+  animation: st-note-in 0.45s ease both;
+}
+
+.st-note-step {
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-app-primary);
+}
+
+.st-note h3 {
+  font-size: clamp(1.15rem, 1.6vw, 1.55rem);
+  font-weight: 800;
+  line-height: 1.2;
+  margin: 0.4rem 0 0.55rem;
+  text-wrap: balance;
+}
+
+.st-note p.slide-rich-text {
+  font-size: clamp(0.95rem, 1.1vw, 1.12rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+/* ---------- Barra de pasos ---------- */
+
+.st-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-app-border) 80%, transparent);
+}
+
+.st-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-app-border);
+  background: color-mix(in srgb, var(--color-app-surface) 85%, transparent);
+  color: var(--color-app-text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: border-color 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+}
+
+.st-btn:hover:not(:disabled) {
+  border-color: var(--color-app-primary);
+}
+
+.st-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.st-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.st-btn--main {
+  background: var(--color-app-text);
+  color: var(--color-app-bg);
+  border-color: transparent;
+}
+
+.st-btn--icon {
+  padding: 0.5rem 0.7rem;
+}
+
+.st-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.st-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid var(--color-app-muted);
+  background: transparent;
+  padding: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.st-dot.is-done {
+  border-color: var(--color-app-primary);
+  background: color-mix(in srgb, var(--color-app-primary) 40%, transparent);
+}
+
+.st-dot.is-active {
+  border-color: var(--color-app-primary);
+  background: var(--color-app-primary);
+  transform: scale(1.15);
+}
+
+.st-hint {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.72rem;
+  color: var(--color-app-muted);
+}
+
+.st-sources {
+  flex: 1 1 18rem;
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: var(--color-app-muted);
+  text-align: right;
+}
+
+@media (max-width: 1023px) {
+  .st-sources { text-align: left; }
+}
+
+/* ---------- Figuras SVG ---------- */
+
+.st-box {
+  fill: color-mix(in srgb, var(--app-surface) 94%, transparent);
+  stroke: color-mix(in srgb, var(--c) 60%, var(--app-border));
+  stroke-width: 2;
+}
+
+.st-box-title {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  fill: var(--app-text);
+}
+
+.st-device {
+  fill: color-mix(in srgb, var(--c) 12%, var(--app-surface));
+  stroke: var(--c);
+  stroke-width: 2.5;
+}
+
+.st-label {
+  font-size: 15px;
+  font-weight: 800;
+  fill: var(--app-text);
+}
+
+.st-sub {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--app-muted);
+}
+
+.st-sticker {
+  fill: var(--app-surface);
+  stroke: var(--c);
+  stroke-width: 2.5;
+  filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.18));
+}
+
+.st-sticker-text {
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-anchor: middle;
+  fill: var(--ink);
+}
+
+.st-chip {
+  fill: color-mix(in srgb, var(--c) 13%, var(--app-surface));
+  stroke: color-mix(in srgb, var(--c) 50%, transparent);
+  stroke-width: 1.5;
+}
+
+.st-chip-text {
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--app-text);
+}
+
+.st-brace-label {
+  font-size: 15px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+.st-cell {
+  fill: color-mix(in srgb, var(--c) 18%, var(--app-surface));
+  stroke: var(--c);
+  stroke-width: 1.5;
+}
+
+.st-cell-text {
+  font-weight: 800;
+  text-anchor: middle;
+  fill: var(--ink);
+}
+
+.st-bits-label {
+  font-size: 15px;
+  font-weight: 800;
+  text-anchor: middle;
+  fill: var(--app-text);
+}
+
+.st-octet {
+  fill: color-mix(in srgb, var(--app-surface) 94%, transparent);
+  stroke: color-mix(in srgb, var(--c) 70%, var(--app-border));
+  stroke-width: 2.5;
+}
+
+.st-octet.is-colored {
+  fill: color-mix(in srgb, var(--c) 14%, var(--app-surface));
+  stroke: var(--c);
+}
+
+.st-octet-text {
+  font-size: 38px;
+  font-weight: 800;
+  text-anchor: middle;
+  fill: var(--app-text);
+}
+
+.st-octet-caption {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-anchor: middle;
+  fill: var(--app-muted);
+}
+
+.st-octet-dot {
+  font-size: 44px;
+  font-weight: 900;
+  text-anchor: middle;
+  fill: var(--app-muted);
+}
+
+.st-th {
+  fill: color-mix(in srgb, var(--c) 16%, var(--app-surface));
+}
+
+.st-th-text {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  fill: var(--app-text);
+}
+
+.st-tr {
+  fill: color-mix(in srgb, var(--app-surface) 92%, transparent);
+  stroke: color-mix(in srgb, var(--app-border) 85%, transparent);
+  stroke-width: 1;
+}
+
+.st-tr.is-hl {
+  fill: color-mix(in srgb, var(--c) 14%, var(--app-surface));
+  stroke: var(--c);
+  stroke-width: 2;
+}
+
+.st-td-text {
+  font-size: 15px;
+  fill: var(--app-text);
+}
+
+.st-packet {
+  filter: drop-shadow(0 0 5px currentColor);
+}
+
+.st-packet-label {
+  font-size: 12px;
+  font-weight: 900;
+  text-anchor: middle;
+}
+
+/* ---------- Animaciones ---------- */
+
+.st-rv {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation-fill-mode: both;
+}
+
+.st-rv--fade { animation-name: st-fade; }
+.st-rv--rise { animation-name: st-rise; }
+.st-rv--pop { animation-name: st-pop; }
+.st-rv--stamp { animation-name: st-stamp; animation-duration: 0.45s; }
+
+.st-rv.is-instant { animation-duration: 0.25s; }
+
+.st-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: st-draw 0.9s ease-out forwards;
+}
+
+.st-draw.is-instant { animation-duration: 0.01s; }
+
+.st-ants {
+  animation: st-ants 1s linear infinite;
+}
+
+@keyframes st-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes st-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes st-pop {
+  0% { opacity: 0; transform: scale(0.6); }
+  70% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes st-stamp {
+  0% { opacity: 0; transform: scale(1.8); }
+  60% { opacity: 1; transform: scale(0.94); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes st-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes st-ants {
+  to { stroke-dashoffset: -14; }
+}
+
+@keyframes st-note-in {
+  from { opacity: 0; transform: translateX(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-rv,
+  .st-note,
+  .st-ants {
+    animation: none !important;
+  }
+
+  .st-draw {
+    animation: none !important;
+    stroke-dashoffset: 0;
+  }
+}

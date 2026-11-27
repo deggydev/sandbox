@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * Fondo interactivo: red de partículas que se conectan entre sí y reaccionan al puntero.
+ * Fondo animado: red de partículas que flotan y se conectan entre sí. No siguen al cursor
+ * (distraía en clase); solo reaccionan al clic con una onda.
  * Toma los colores del tema activo (--app-primary / --app-secondary) y se actualiza al cambiar de tema.
  */
 
@@ -34,7 +35,6 @@ export function ParticleField({ density = 1, className = '' }: { density?: numbe
     let frame = 0;
     let primary = hexToRgb(readColor('--app-primary', '#2563EB'));
     let secondary = hexToRgb(readColor('--app-secondary', '#3B82F6'));
-    const pointer = { x: -9999, y: -9999, active: false };
     const ripples: Array<{ x: number; y: number; r: number; a: number }> = [];
 
     const resize = () => {
@@ -69,17 +69,6 @@ export function ParticleField({ density = 1, className = '' }: { density?: numbe
           if (p.x > width + 20) p.x = -20;
           if (p.y < -20) p.y = height + 20;
           if (p.y > height + 20) p.y = -20;
-
-          if (pointer.active) {
-            const dx = pointer.x - p.x;
-            const dy = pointer.y - p.y;
-            const d = Math.hypot(dx, dy);
-            if (d < 180 && d > 0.1) {
-              // atracción suave hacia el puntero
-              p.x += (dx / d) * 0.6;
-              p.y += (dy / d) * 0.6;
-            }
-          }
         }
       }
 
@@ -94,16 +83,6 @@ export function ParticleField({ density = 1, className = '' }: { density?: numbe
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
-            ctx.stroke();
-          }
-        }
-        if (pointer.active) {
-          const d = Math.hypot(a.x - pointer.x, a.y - pointer.y);
-          if (d < 200) {
-            ctx.strokeStyle = `rgba(${sr},${sg},${sb},${(1 - d / 200) * 0.6})`;
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(pointer.x, pointer.y);
             ctx.stroke();
           }
         }
@@ -134,15 +113,6 @@ export function ParticleField({ density = 1, className = '' }: { density?: numbe
       if (!reduceMotion && !document.hidden) frame = requestAnimationFrame(draw);
     };
 
-    const onMove = (event: PointerEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      pointer.x = event.clientX - rect.left;
-      pointer.y = event.clientY - rect.top;
-      pointer.active = pointer.x >= 0 && pointer.y >= 0 && pointer.x <= rect.width && pointer.y <= rect.height;
-    };
-    const onLeave = () => {
-      pointer.active = false;
-    };
     const onDown = (event: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
       const x = event.clientX - rect.left;
@@ -185,18 +155,14 @@ export function ParticleField({ density = 1, className = '' }: { density?: numbe
 
     resize();
     frame = requestAnimationFrame(draw);
-    window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerdown', onDown);
-    document.addEventListener('pointerleave', onLeave);
     document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
       cancelAnimationFrame(frame);
       themeObserver.disconnect();
       resizeObserver.disconnect();
-      window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerdown', onDown);
-      document.removeEventListener('pointerleave', onLeave);
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [density]);

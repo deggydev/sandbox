@@ -36,7 +36,22 @@ export type VisualSpec =
   | { kind: 'shield'; label?: string }
   | { kind: 'gauge'; value: number; label: string; unit?: string }
   | { kind: 'tasks'; mode: 'mono' | 'multi' }
-  | { kind: 'users'; mode: 'mono' | 'multi' };
+  | { kind: 'users'; mode: 'mono' | 'multi' }
+  | { kind: 'kernel'; mode: 'mono' | 'micro' | 'hybrid' }
+  | { kind: 'process-states' }
+  | { kind: 'vmemory' }
+  | { kind: 'interrupt' }
+  | { kind: 'boot' }
+  | { kind: 'snapshot' }
+  | { kind: 'vmnet'; mode: 'nat' | 'bridge' }
+  | { kind: 'encapsulation' }
+  | { kind: 'utp' }
+  | { kind: 'mac-switch' }
+  | { kind: 'nat' }
+  | { kind: 'vlsm'; base?: string; segments?: Array<{ label: string; size: number; prefix: number }> }
+  | { kind: 'tracert' }
+  | { kind: 'troubleshoot' }
+  | { kind: 'peripherals'; mode?: 'all' | 'in' | 'out' | 'mixed' };
 
 const TONES = ['var(--app-primary)', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4', '#f43f5e'];
 
@@ -845,6 +860,632 @@ function UsersScene({ mode }: { mode: 'mono' | 'multi' }) {
   );
 }
 
+/* =========================================================================
+   Escenas PIAD-224 ampliadas (Material Técnico de Apoyo)
+   ========================================================================= */
+
+/** Aparece en el instante `at` (0..1 del ciclo) y queda visible hasta `until`. */
+function Reveal({ at, total, until = 0.96, children }: { at: number; total: number; until?: number; children: ReactNode }) {
+  const { reduced } = useContext(MotionContext);
+  if (reduced) return <g>{children}</g>;
+  const s = Math.max(0.001, Math.min(at, until - 0.04));
+  return (
+    <g opacity="0">
+      <animate attributeName="opacity" dur={`${total}s`} repeatCount="indefinite" values="0;0;1;1;0" keyTimes={`0;${s.toFixed(3)};${(s + 0.03).toFixed(3)};${until.toFixed(3)};1`} />
+      {children}
+    </g>
+  );
+}
+
+/** Visible solo entre `from` y `to` (0..1 del ciclo). */
+function Window({ from, to, total, children, still = false }: { from: number; to: number; total: number; children: ReactNode; still?: boolean }) {
+  const { reduced } = useContext(MotionContext);
+  if (reduced) return still ? <g>{children}</g> : null;
+  const f = Math.max(0.001, from);
+  const t = Math.min(to, 0.97);
+  return (
+    <g opacity="0">
+      <animate attributeName="opacity" dur={`${total}s`} repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes={`0;${f.toFixed(3)};${(f + 0.015).toFixed(3)};${t.toFixed(3)};${(t + 0.015).toFixed(3)};1`} />
+      {children}
+    </g>
+  );
+}
+
+/** Barra que crece de 0 a `w` entre `from` y `to`. */
+function Grow({ x, y, w, h, from, to, total, color, rx = 4 }: { x: number; y: number; w: number; h: number; from: number; to: number; total: number; color: string; rx?: number }) {
+  const { reduced } = useContext(MotionContext);
+  return (
+    <rect x={x} y={y} width={reduced ? w : 0} height={h} rx={rx} style={{ fill: color }}>
+      {!reduced && <animate attributeName="width" dur={`${total}s`} repeatCount="indefinite" values={`0;0;${w};${w};0`} keyTimes={`0;${Math.max(0.001, from).toFixed(3)};${to.toFixed(3)};0.97;1`} />}
+    </rect>
+  );
+}
+
+function Bar({ y, icon, label, w = 220, x = 200 }: { y: number; icon: string; label: string; w?: number; x?: number }) {
+  return (
+    <g>
+      <rect x={x - w / 2} y={y - 16} width={w} height={32} rx={10} className="tv-card" />
+      <SvgIcon icon={icon} x={x - w / 2 + 20} y={y} size={20} />
+      <text x={x + 10} y={y + 5} className="tv-label">{label}</text>
+    </g>
+  );
+}
+
+function Node({ x, y, icon, r = 21, color, label, labelY }: { x: number; y: number; icon: string; r?: number; color?: string; label?: string; labelY?: number }) {
+  return (
+    <g>
+      <circle cx={x} cy={y} r={r} className="tv-card" />
+      <SvgIcon icon={icon} x={x} y={y} size={r} color={color} />
+      {label && <text x={x} y={labelY ?? y + r + 14} className="tv-sub">{label}</text>}
+    </g>
+  );
+}
+
+/* ---------- Tipos de kernel ---------- */
+
+function KernelScene({ mode }: { mode: 'mono' | 'micro' | 'hybrid' }) {
+  if (mode === 'mono') {
+    const mods = [{ i: 'mdi:memory', l: 'Memoria' }, { i: 'mdi:cpu-64-bit', l: 'Procesos' }, { i: 'mdi:puzzle-outline', l: 'Drivers' }, { i: 'mdi:folder-outline', l: 'Archivos' }];
+    const xs = [70, 150, 250, 330];
+    return (
+      <Svg h={250} label="Kernel monolítico: todas las funciones en un solo núcleo">
+        <Bar y={24} icon="mdi:application-outline" label="Aplicaciones" />
+        <rect x={24} y={54} width={352} height={130} rx={16} className="tv-card tv-pulse-stroke" />
+        <text x={200} y={76} className="tv-label">Kernel monolítico: un solo bloque</text>
+        <line x1={70} y1={172} x2={330} y2={172} className="tv-line tv-dash" />
+        {mods.map((m, i) => <Card key={m.l} x={xs[i]} y={128} w={72} h={54} icon={m.i} label={m.l} delay={i * 0.7} cycle={2.8} />)}
+        <Packet path="M70 172 L330 172 L70 172" dur={3} r={4} color="#10b981" />
+        <Packet path="M200 40 L200 210" dur={2.4} r={5} />
+        <Bar y={226} icon="mdi:chip" label="Hardware" />
+      </Svg>
+    );
+  }
+  if (mode === 'micro') {
+    const svc = [{ i: 'mdi:puzzle-outline', l: 'Drivers' }, { i: 'mdi:folder-outline', l: 'Archivos' }, { i: 'mdi:lan', l: 'Red' }, { i: 'mdi:memory', l: 'Memoria' }];
+    const xs = [60, 153, 247, 340];
+    return (
+      <Svg h={266} label="Microkernel: núcleo mínimo y servicios separados">
+        <Bar y={22} icon="mdi:application-outline" label="Aplicaciones" />
+        <rect x={16} y={46} width={368} height={104} rx={14} style={{ fill: 'none', stroke: 'var(--app-border)', strokeDasharray: '6 5', strokeWidth: 2 }} />
+        <text x={200} y={62} className="tv-sub">Espacio de usuario: servicios separados</text>
+        {svc.map((s, i) => (
+          <g key={s.l}>
+            <line x1={xs[i]} y1={128} x2={200} y2={164} className="tv-line tv-dash" />
+            <Card x={xs[i]} y={102} w={76} h={50} icon={s.i} label={s.l} />
+            <Packet path={`M${xs[i]} 128 L200 164 L${xs[i]} 128`} dur={2.6} offset={i * 0.6} r={4} color={TONES[i]} label={i === 1 ? 'msg' : undefined} />
+          </g>
+        ))}
+        <Window from={0.3} to={0.55} total={7}>
+          <rect x={22} y={77} width={76} height={50} rx={12} style={{ fill: 'none', stroke: '#f43f5e', strokeWidth: 3 }} />
+          <text x={60} y={142} className="tv-tag" style={{ fill: '#f43f5e' }}>falla → se reinicia solo</text>
+        </Window>
+        <circle cx={200} cy={190} r={28} className="tv-card tv-pulse-stroke" />
+        <SvgIcon icon="mdi:atom" x={200} y={184} size={22} />
+        <text x={200} y={206} className="tv-sub">µkernel</text>
+        <Bar y={244} icon="mdi:chip" label="Hardware" />
+      </Svg>
+    );
+  }
+  return (
+    <Svg h={256} label="Kernel híbrido: núcleo con módulos y subsistemas">
+      <Bar y={22} icon="mdi:application-outline" label="Aplicaciones" />
+      {[{ x: 105, i: 'mdi:microsoft-windows', l: 'Subsistemas' }, { x: 295, i: 'mdi:cog-outline', l: 'Servicios' }].map((s, k) => (
+        <g key={s.l}>
+          <line x1={s.x} y1={98} x2={200} y2={160} className="tv-line tv-dash" />
+          <Card x={s.x} y={74} w={96} h={48} icon={s.i} label={s.l} />
+          <Packet path={`M${s.x} 98 L200 160 L${s.x} 98`} dur={2.8} offset={k * 1.4} r={4} color={TONES[k + 2]} />
+        </g>
+      ))}
+      <rect x={24} y={112} width={352} height={96} rx={16} className="tv-card tv-pulse-stroke" />
+      <text x={200} y={130} className="tv-label">Kernel híbrido</text>
+      <line x1={90} y1={168} x2={310} y2={168} className="tv-line tv-dash" />
+      <Card x={90} y={168} w={84} h={50} icon="mdi:memory" label="Memoria" delay={0} cycle={2.4} />
+      <Card x={310} y={168} w={84} h={50} icon="mdi:puzzle-outline" label="Drivers" delay={1.2} cycle={2.4} />
+      <circle cx={200} cy={168} r={22} className="tv-card" />
+      <SvgIcon icon="mdi:atom" x={200} y={168} size={22} />
+      <Packet path="M90 168 L310 168 L90 168" dur={3} r={4} color="#10b981" />
+      <Bar y={234} icon="mdi:chip" label="Hardware" />
+    </Svg>
+  );
+}
+
+/* ---------- Estados de un proceso ---------- */
+
+function ProcessStatesScene() {
+  const N = { nuevo: [62, 44], listo: [112, 140], ejec: [288, 140], espera: [200, 224], fin: [338, 44] } as const;
+  const nodes = [
+    { p: N.nuevo, i: 'mdi:plus-circle-outline', l: 'Nuevo', c: '#06b6d4' },
+    { p: N.listo, i: 'mdi:timer-sand', l: 'Listo', c: '#f59e0b' },
+    { p: N.ejec, i: 'mdi:cpu-64-bit', l: 'Ejecución', c: '#10b981' },
+    { p: N.espera, i: 'mdi:pause-circle-outline', l: 'Espera', c: '#8b5cf6' },
+    { p: N.fin, i: 'mdi:stop-circle-outline', l: 'Finalizado', c: '#f43f5e' },
+  ];
+  const seg = (a: readonly number[], b: readonly number[]) => <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} className="tv-line tv-dash" />;
+  const path = `M${N.nuevo} L${N.listo} L${N.ejec} L${N.espera} L${N.listo} L${N.ejec} L${N.fin}`.replace(/,/g, ' ');
+  return (
+    <Svg h={258} label="Estados de un proceso: nuevo, listo, ejecución, espera, finalizado">
+      {seg(N.nuevo, N.listo)}{seg(N.listo, N.ejec)}{seg(N.ejec, N.espera)}{seg(N.espera, N.listo)}{seg(N.ejec, N.fin)}
+      <path d="M288 160 Q200 196 112 160" className="tv-line tv-dash" style={{ fill: 'none' }} />
+      <text x={64} y={98} className="tv-sub">admitir</text>
+      <text x={200} y={130} className="tv-sub">asignar CPU</text>
+      <text x={200} y={176} className="tv-sub">turno agotado</text>
+      <text x={290} y={200} className="tv-sub">pide E/S</text>
+      <text x={110} y={200} className="tv-sub">E/S lista</text>
+      <text x={340} y={98} className="tv-sub">terminar</text>
+      {nodes.map((n) => <Card key={n.l} x={n.p[0]} y={n.p[1]} w={92} h={50} icon={n.i} label={n.l} color={n.c} />)}
+      <Packet path={path} dur={10} r={8} color="#f59e0b" label="P1" />
+      <Packet path={path} dur={10} offset={5} r={6} color="var(--app-primary)" label="P2" />
+    </Svg>
+  );
+}
+
+/* ---------- Memoria virtual ---------- */
+
+function SlotChip({ path, total, start, end, color, label }: { path: string; total: number; start: number; end: number; color: string; label: string }) {
+  const { reduced } = useContext(MotionContext);
+  if (reduced) return null;
+  return (
+    <g opacity="0">
+      <rect x={-28} y={-12} width={56} height={24} rx={6} style={{ fill: color }} filter="url(#tv-glow)" />
+      <text y={4} className="tv-chip">{label}</text>
+      <animateMotion dur={`${total}s`} repeatCount="indefinite" path={path} keyPoints="0;0;1;1" keyTimes={`0;${start};${end};1`} calcMode="linear" />
+      <animate attributeName="opacity" dur={`${total}s`} repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes={`0;${start};${(start + 0.01).toFixed(3)};${end};${Math.min(end + 0.06, 0.99).toFixed(3)};1`} />
+    </g>
+  );
+}
+
+function VirtualMemoryScene() {
+  const T = 8;
+  return (
+    <Svg h={236} label="Memoria virtual: páginas que pasan de la RAM al disco y vuelven">
+      <text x={100} y={26} className="tv-label">RAM · rápida</text>
+      <rect x={30} y={36} width={140} height={150} rx={12} className="tv-card tv-pulse-stroke" />
+      {Array.from({ length: 8 }, (_, i) => (
+        <rect key={i} x={42 + (i % 2) * 64} y={46 + Math.floor(i / 2) * 34} width={56} height={26} rx={5} style={{ fill: TONES[i % TONES.length], opacity: 0.85 }} />
+      ))}
+      <text x={300} y={26} className="tv-label">Disco · swap</text>
+      <rect x={230} y={36} width={140} height={150} rx={12} className="tv-card" />
+      {Array.from({ length: 8 }, (_, i) => (
+        <rect key={i} x={242 + (i % 2) * 64} y={46 + Math.floor(i / 2) * 34} width={56} height={26} rx={5} className={i < 3 ? undefined : 'tv-card'} style={i < 3 ? { fill: '#64748b', opacity: 0.6 } : undefined} />
+      ))}
+      <text x={200} y={96} className="tv-tag">sale →</text>
+      <text x={200} y={140} className="tv-tag" style={{ fill: '#10b981' }}>← vuelve</text>
+      <SlotChip path="M134 161 L334 161" total={T} start={0.08} end={0.38} color="#f59e0b" label="pág. 7" />
+      <SlotChip path="M270 59 L70 59" total={T} start={0.52} end={0.82} color="#10b981" label="pág. 2" />
+      <text x={200} y={212} className="tv-sub">RAM llena → la página menos usada baja al disco (paginación)</text>
+      <text x={200} y={228} className="tv-sub">Windows: pagefile.sys · Linux: swap</text>
+    </Svg>
+  );
+}
+
+/* ---------- Interrupciones ---------- */
+
+function InterruptScene() {
+  const T = 9;
+  return (
+    <Svg h={220} label="Interrupción: la CPU pausa, atiende y retoma">
+      <Card x={80} y={44} w={92} h={52} icon="mdi:keyboard-outline" label="Teclado" />
+      <Card x={320} y={44} w={92} h={52} icon="mdi:cpu-64-bit" label="CPU" />
+      <line x1={126} y1={44} x2={274} y2={44} className="tv-line tv-dash" />
+      <SlotPacket path="M126 44 L274 44" total={T} start={0.28} end={0.37} color="#f59e0b" label="IRQ" />
+      <Window from={0.28} to={0.45} total={T}>
+        <circle cx={80} cy={44} r={34} style={{ fill: 'none', stroke: '#f59e0b', strokeWidth: 3 }} />
+        <text x={80} y={92} className="tv-tag" style={{ fill: '#f59e0b' }}>¡tecla presionada!</text>
+      </Window>
+      <rect x={40} y={118} width={320} height={26} rx={6} style={{ fill: 'var(--app-border)', opacity: 0.5 }} />
+      <Grow x={40} y={118} w={130} h={26} from={0.02} to={0.36} total={T} color="var(--app-primary)" />
+      <Grow x={170} y={118} w={80} h={26} from={0.4} to={0.62} total={T} color="#f59e0b" />
+      <Grow x={250} y={118} w={110} h={26} from={0.66} to={0.94} total={T} color="var(--app-primary)" />
+      <Reveal at={0.02} total={T}><text x={105} y={166} className="tv-sub">1. Programa</text></Reveal>
+      <Reveal at={0.38} total={T}><text x={210} y={166} className="tv-sub" style={{ fill: '#f59e0b' }}>2. Pausa y atiende</text></Reveal>
+      <Reveal at={0.66} total={T}><text x={305} y={166} className="tv-sub">3. Retoma</text></Reveal>
+      <text x={200} y={204} className="tv-sub">Mismo esquema: llegada de datos de red o un error de hardware</text>
+    </Svg>
+  );
+}
+
+/* ---------- Arranque (boot) ---------- */
+
+function BootScene() {
+  const T = 11;
+  const stages = [
+    { i: 'mdi:power', t: 'Encendido', s: 'llega energía', c: '#f59e0b' },
+    { i: 'mdi:chip', t: 'BIOS / UEFI', s: 'POST: hardware OK', c: '#06b6d4' },
+    { i: 'mdi:rocket-launch-outline', t: 'Bootloader', s: 'GRUB / Boot Manager', c: '#8b5cf6' },
+    { i: 'mdi:atom', t: 'Kernel', s: 'drivers y servicios', c: '#10b981' },
+    { i: 'mdi:login', t: 'Inicio de sesión', s: 'usuario y contraseña', c: 'var(--app-primary)' },
+  ];
+  const step = 0.19;
+  return (
+    <Svg h={250} label="Etapas del arranque: encendido, BIOS/UEFI, bootloader, kernel, inicio de sesión">
+      <rect x={100} y={18} width={200} height={128} rx={12} className="tv-card tv-pulse-stroke" />
+      <rect x={185} y={146} width={30} height={14} style={{ fill: 'var(--app-border)' }} />
+      <rect x={160} y={158} width={80} height={6} rx={3} style={{ fill: 'var(--app-border)' }} />
+      {stages.map((s, i) => (
+        <Window key={s.t} from={i * step} to={i === stages.length - 1 ? 0.96 : (i + 1) * step} total={T} still={i === stages.length - 1}>
+          <SvgIcon icon={s.i} x={200} y={62} size={36} color={s.c} />
+          <text x={200} y={104} className="tv-label">{s.t}</text>
+          <text x={200} y={122} className="tv-sub">{s.s}</text>
+        </Window>
+      ))}
+      <rect x={60} y={182} width={280} height={8} rx={4} style={{ fill: 'var(--app-border)' }} />
+      <Grow x={60} y={182} w={280} h={8} from={0.01} to={0.95} total={T} color="var(--app-primary)" />
+      {stages.map((s, i) => {
+        const x = 70 + i * 65;
+        return (
+          <g key={i}>
+            <circle cx={x} cy={212} r={9} className="tv-card" />
+            <Reveal at={i * step + 0.02} total={T}><circle cx={x} cy={212} r={9} style={{ fill: s.c }} /></Reveal>
+            <text x={x} y={238} className="tv-sub">{['Energía', 'BIOS', 'Boot', 'Kernel', 'Login'][i]}</text>
+          </g>
+        );
+      })}
+    </Svg>
+  );
+}
+
+/* ---------- Instantáneas de VM ---------- */
+
+function SnapshotScene() {
+  const T = 10;
+  return (
+    <Svg h={226} label="Instantánea: guardar el estado, fallar y restaurar">
+      <rect x={140} y={14} width={120} height={78} rx={12} className="tv-card" />
+      <text x={200} y={86} className="tv-sub">VM Lubuntu</text>
+      <Window from={0} to={0.36} total={T}><SvgIcon icon="mdi:check-circle" x={200} y={46} size={34} color="#10b981" /></Window>
+      <Window from={0.36} to={0.8} total={T}><SvgIcon icon="mdi:alert-octagon" x={200} y={46} size={34} color="#f43f5e" /></Window>
+      <Window from={0.8} to={0.97} total={T} still><SvgIcon icon="mdi:check-circle" x={200} y={46} size={34} color="#10b981" /></Window>
+      <line x1={40} y1={172} x2={360} y2={172} className="tv-line" />
+      <Reveal at={0.06} total={T}>
+        <Node x={90} y={172} icon="mdi:camera-outline" label="1. Instantánea" />
+      </Reveal>
+      <Window from={0.06} to={0.12} total={T}><circle cx={90} cy={172} r={34} style={{ fill: '#fff', opacity: 0.7 }} /></Window>
+      <Reveal at={0.34} total={T}>
+        <Node x={200} y={172} icon="mdi:package-down" color="#f43f5e" label="2. Instalas algo y falla" />
+      </Reveal>
+      <Reveal at={0.56} total={T}>
+        <Node x={310} y={172} icon="mdi:restore" color="#10b981" label="3. Restaurar" />
+        <path d="M310 150 Q200 96 90 150" className="tv-line tv-dash" style={{ fill: 'none', stroke: '#10b981' }} />
+      </Reveal>
+      <SlotPacket path="M310 150 Q200 96 90 150" total={T} start={0.6} end={0.8} color="#10b981" label="↺" />
+    </Svg>
+  );
+}
+
+/* ---------- Red de la VM: NAT vs puente ---------- */
+
+function VmNetScene({ mode }: { mode: 'nat' | 'bridge' }) {
+  const nat = mode === 'nat';
+  const T = 6;
+  return (
+    <Svg h={236} label={nat ? 'Red NAT: la VM sale a través del host' : 'Adaptador puente: la VM es un equipo más de la red'}>
+      <rect x={16} y={28} width={214} height={180} rx={16} className="tv-card" />
+      <text x={123} y={48} className="tv-label">Host · 192.168.1.34</text>
+      <Card x={96} y={124} w={104} h={60} icon="mdi:ubuntu" label="VM" sub={nat ? '10.0.2.15' : '192.168.1.47'} />
+      <Node x={336} y={64} icon="mdi:router-network" r={24} label="Router" />
+      <Node x={336} y={188} icon="mdi:laptop" r={22} label="PC vecina" />
+      {nat ? (
+        <>
+          <path d="M148 124 L230 124 L336 64" className="tv-line tv-dash" style={{ fill: 'none' }} />
+          <rect x={214} y={110} width={32} height={28} rx={6} style={{ fill: '#f59e0b' }} />
+          <text x={230} y={128} className="tv-chip">NAT</text>
+          <Packet path="M148 124 L230 124 L336 64" dur={2.6} r={5} />
+          <Packet path="M336 64 L230 124 L148 124" dur={2.6} offset={1.3} r={4} color="#10b981" />
+          <SlotPacket path="M318 180 L240 150" total={T} start={0.15} end={0.45} color="#f43f5e" />
+          <Window from={0.45} to={0.75} total={T}>
+            <SvgIcon icon="mdi:close-octagon" x={236} y={150} size={26} color="#f43f5e" />
+            <text x={300} y={150} className="tv-tag" style={{ fill: '#f43f5e' }}>no ve a la VM</text>
+          </Window>
+        </>
+      ) : (
+        <>
+          <line x1={148} y1={114} x2={336} y2={64} className="tv-line tv-dash" style={{ stroke: '#10b981' }} />
+          <line x1={148} y1={134} x2={318} y2={180} className="tv-line tv-dash" style={{ stroke: '#10b981' }} />
+          <text x={262} y={110} className="tv-tag" style={{ fill: '#10b981' }}>puente</text>
+          <Packet path="M148 114 L336 64 L148 114" dur={3} r={5} />
+          <Packet path="M318 180 L148 134 L318 180" dur={3} offset={1.5} r={5} color="#10b981" label="ping" />
+        </>
+      )}
+    </Svg>
+  );
+}
+
+/* ---------- Encapsulamiento ---------- */
+
+function EncapsulationScene() {
+  const T = 9;
+  const C = { d: 'var(--app-primary)', t: '#10b981', i: '#f59e0b', m: '#8b5cf6' };
+  const rows: Array<{ l: string; u: string; b: Array<[string, string, number]> }> = [
+    { l: 'Aplicación', u: 'datos', b: [['Datos', C.d, 80]] },
+    { l: 'Transporte', u: 'segmento', b: [['TCP', C.t, 44], ['Datos', C.d, 80]] },
+    { l: 'Red', u: 'paquete', b: [['IP', C.i, 40], ['TCP', C.t, 44], ['Datos', C.d, 80]] },
+    { l: 'Enlace', u: 'trama', b: [['MAC', C.m, 46], ['IP', C.i, 40], ['TCP', C.t, 44], ['Datos', C.d, 80], ['FCS', C.m, 38]] },
+  ];
+  return (
+    <Svg h={236} label="Encapsulamiento: cada capa agrega su cabecera">
+      {rows.map((r, i) => {
+        const y = 22 + i * 46;
+        let x = 126;
+        return (
+          <g key={r.l}>
+            <text x={62} y={y + 14} className="tv-label">{r.l}</text>
+            <text x={62} y={y + 29} className="tv-sub">{r.u}</text>
+            <Reveal at={0.04 + i * 0.18} total={T}>
+              {r.b.map(([name, color, w], k) => {
+                const bx = x;
+                x += w + 2;
+                return (
+                  <g key={k}>
+                    <rect x={bx} y={y} width={w} height={28} rx={5} style={{ fill: color }} className={k === 0 && i > 0 ? 'tv-pulse-stroke' : undefined} />
+                    <text x={bx + w / 2} y={y + 18} className="tv-chip">{name}</text>
+                  </g>
+                );
+              })}
+            </Reveal>
+          </g>
+        );
+      })}
+      <text x={62} y={220} className="tv-label">Física</text>
+      <Reveal at={0.76} total={T}><text x={250} y={220} className="tv-code">0101 1100 0110 1011 0010 …</text></Reveal>
+      <SlotPacket path="M112 24 L112 214" total={T} start={0.02} end={0.8} color="#f43f5e" />
+    </Svg>
+  );
+}
+
+/* ---------- Cable UTP T568B ---------- */
+
+function UtpScene() {
+  const wires = [
+    { c: '#f97316', s: true, l: 'Bl-naranja' }, { c: '#f97316', s: false, l: 'Naranja' },
+    { c: '#22c55e', s: true, l: 'Bl-verde' }, { c: '#3b82f6', s: false, l: 'Azul' },
+    { c: '#3b82f6', s: true, l: 'Bl-azul' }, { c: '#22c55e', s: false, l: 'Verde' },
+    { c: '#92400e', s: true, l: 'Bl-marrón' }, { c: '#92400e', s: false, l: 'Marrón' },
+  ];
+  const y0 = 40;
+  const gap = 21;
+  return (
+    <Svg h={240} label="Cable UTP con norma T568B y conector RJ-45">
+      <text x={200} y={20} className="tv-label">Norma T568B · conector RJ-45</text>
+      {wires.map((w, i) => {
+        const y = y0 + i * gap;
+        return (
+          <g key={i}>
+            <text x={90} y={y + 4} className="tv-sub" style={{ textAnchor: 'end' }}>{w.l}</text>
+            <line x1={98} y1={y} x2={300} y2={y} style={{ stroke: 'var(--app-border)', strokeWidth: 10, strokeLinecap: 'round' }} />
+            <line x1={98} y1={y} x2={300} y2={y} style={{ stroke: w.s ? '#f8fafc' : w.c, strokeWidth: 7, strokeLinecap: 'round' }} />
+            {w.s && <line x1={98} y1={y} x2={300} y2={y} style={{ stroke: w.c, strokeWidth: 7, strokeDasharray: '8 8' }} />}
+            <rect x={340} y={y - 4} width={14} height={8} rx={2} style={{ fill: '#eab308' }} />
+            <text x={372} y={y + 4} className="tv-sub">{i + 1}</text>
+          </g>
+        );
+      })}
+      <rect x={300} y={y0 - 14} width={60} height={gap * 7 + 28} rx={8} className="tv-card" style={{ fillOpacity: 0.55 }} />
+      {[0, 1].map((i) => <Packet key={`tx${i}`} path={`M98 ${y0 + i * gap} L300 ${y0 + i * gap}`} dur={1.8} offset={i * 0.4} r={4} color="var(--app-primary)" />)}
+      {[2, 5].map((i, k) => <Packet key={`rx${i}`} path={`M300 ${y0 + i * gap} L98 ${y0 + i * gap}`} dur={1.8} offset={k * 0.4} r={4} color="#10b981" />)}
+      <text x={200} y={226} className="tv-sub">Pines 1-2 envían (TX) · 3-6 reciben (RX) · máx. 100 m</text>
+    </Svg>
+  );
+}
+
+/* ---------- Switch y tabla MAC ---------- */
+
+function MacSwitchScene() {
+  const T = 9;
+  const pcs = [
+    { x: 56, y: 76, m: 'AA:AA', ly: 46 }, { x: 344, y: 76, m: 'BB:BB', ly: 46 },
+    { x: 56, y: 206, m: 'CC:CC', ly: 244 }, { x: 344, y: 206, m: 'DD:DD', ly: 244 },
+  ];
+  return (
+    <Svg h={254} label="El switch aprende las MAC y entrega cada trama solo a su destino">
+      <rect x={136} y={6} width={128} height={64} rx={10} className="tv-card" />
+      <text x={200} y={22} className="tv-label">Tabla MAC</text>
+      <Reveal at={0.3} total={T}><text x={200} y={42} className="tv-code" style={{ fontSize: 11 }}>Puerto 1 → AA:AA</text></Reveal>
+      <Reveal at={0.78} total={T}><text x={200} y={60} className="tv-code" style={{ fontSize: 11 }}>Puerto 4 → DD:DD</text></Reveal>
+      {pcs.map((p, i) => (
+        <g key={p.m}>
+          <line x1={p.x} y1={p.y} x2={200} y2={140} className="tv-line tv-dash" />
+          <Node x={p.x} y={p.y} icon="mdi:monitor" color={TONES[i]} label={`PC ${'ABCD'[i]} · ${p.m}`} labelY={p.ly} />
+        </g>
+      ))}
+      <rect x={146} y={118} width={108} height={44} rx={10} className="tv-card tv-pulse-stroke" />
+      <SvgIcon icon="mdi:lan" x={172} y={140} size={24} />
+      <text x={214} y={145} className="tv-label">Switch</text>
+      <SlotPacket path="M56 76 L170 128" total={T} start={0.04} end={0.27} color="var(--app-primary)" label="para DD" />
+      <SlotPacket path="M230 152 L344 206" total={T} start={0.3} end={0.52} color="var(--app-primary)" label="para DD" />
+      <Window from={0.3} to={0.55} total={T}>
+        <text x={344} y={112} className="tv-tag" style={{ fill: '#f43f5e' }}>✘ no la recibe</text>
+        <text x={56} y={176} className="tv-tag" style={{ fill: '#f43f5e' }}>✘ no la recibe</text>
+      </Window>
+      <SlotPacket path="M344 206 L230 152" total={T} start={0.58} end={0.75} color="#10b981" label="respuesta" />
+      <SlotPacket path="M170 128 L56 76" total={T} start={0.78} end={0.95} color="#10b981" label="respuesta" />
+    </Svg>
+  );
+}
+
+/* ---------- NAT: IP privada → pública ---------- */
+
+function NatScene() {
+  const pcs = [50, 120, 190];
+  return (
+    <Svg h={240} label="NAT: varias IP privadas salen a Internet con una sola IP pública">
+      <text x={110} y={18} className="tv-sub">LAN · IPs privadas</text>
+      <text x={330} y={18} className="tv-sub">Internet · IP pública</text>
+      {pcs.map((y, i) => (
+        <g key={y}>
+          <line x1={70} y1={y} x2={160} y2={120} className="tv-line tv-dash" />
+          <Node x={46} y={y} icon="mdi:laptop" color={TONES[i]} r={20} label={`192.168.1.1${i}`} labelY={y + 34} />
+          <Packet path={`M70 ${y} L160 120`} dur={2.4} offset={i * 0.8} r={4} color={TONES[i]} label={`.1${i}`} />
+        </g>
+      ))}
+      <line x1={240} y1={120} x2={320} y2={120} className="tv-line tv-dash" />
+      <Card x={200} y={120} w={84} h={58} icon="mdi:router-network" label="Router NAT" />
+      <circle cx={344} cy={120} r={32} className="tv-card tv-pulse-stroke" />
+      <SvgIcon icon="mdi:earth" x={344} y={120} size={34} />
+      <Packet path="M242 120 L312 120" dur={0.8} r={5} color="#f43f5e" label="200.48.x.x" />
+      <text x={200} y={176} className="tv-sub">El router cambia la IP de origen</text>
+      <text x={200} y={192} className="tv-sub">y recuerda a quién devolver la respuesta</text>
+    </Svg>
+  );
+}
+
+/* ---------- VLSM ---------- */
+
+type VlsmSegment = { label: string; size: number; prefix: number };
+
+const DEFAULT_VLSM: VlsmSegment[] = [
+  { label: 'Administración', size: 64, prefix: 26 },
+  { label: 'Ventas', size: 32, prefix: 27 },
+  { label: 'Soporte', size: 16, prefix: 28 },
+  { label: 'Servidores', size: 4, prefix: 30 },
+];
+
+function VlsmScene({ base = '192.168.1.0', segments = DEFAULT_VLSM }: { base?: string; segments?: VlsmSegment[] }) {
+  const T = 10;
+  const k = 320 / 256;
+  const prefix = base.split('.').slice(0, 3).join('.');
+  const levels = [{ y: 82, up: true }, { y: 160, up: false }, { y: 58, up: true }, { y: 186, up: false }];
+  let start = 0;
+  return (
+    <Svg h={246} label={`VLSM de ${base}/24`}>
+      <text x={200} y={20} className="tv-label">{base}/24 dividida con VLSM</text>
+      <rect x={40} y={100} width={320} height={36} rx={6} style={{ fill: 'var(--app-border)', opacity: 0.45 }} />
+      {segments.map((s, i) => {
+        const x = 40 + start * k;
+        const w = s.size * k;
+        const first = start;
+        start += s.size;
+        const lv = levels[i % levels.length];
+        const cx = x + w / 2;
+        const at = 0.06 + i * 0.2;
+        return (
+          <g key={s.label}>
+            <Grow x={x} y={100} w={Math.max(w - 1, 2)} h={36} from={at} to={at + 0.12} total={T} color={TONES[i % TONES.length]} rx={3} />
+            <Reveal at={at + 0.1} total={T}>
+              <line x1={cx} y1={lv.up ? 100 : 136} x2={cx} y2={lv.up ? lv.y + 18 : lv.y - 14} className="tv-line" />
+              <text x={cx} y={lv.y} className="tv-label">{s.label} /{s.prefix}</text>
+              <text x={cx} y={lv.y + 13} className="tv-sub">.{first} – .{first + s.size - 1}</text>
+            </Reveal>
+          </g>
+        );
+      })}
+      <Reveal at={0.06 + segments.length * 0.2} total={T}>
+        <text x={40 + start * k + (320 - start * k) / 2} y={123} className="tv-label">libre</text>
+      </Reveal>
+      {[0, 64, 128, 192, 255].map((v) => (
+        <text key={v} x={40 + v * k} y={230} className="tv-sub">{prefix}.{v}</text>
+      ))}
+    </Svg>
+  );
+}
+
+/* ---------- tracert ---------- */
+
+function TracertScene() {
+  const T = 9;
+  const pts = [[36, 160], [104, 80], [170, 160], [236, 80], [302, 160], [364, 80]];
+  const times = ['', '1 ms', '8 ms', '12 ms', '18 ms', ''];
+  const path = `M${pts.map((p) => p.join(' ')).join(' L')}`;
+  return (
+    <Svg h={226} label="tracert: el paquete pasa por cada router (salto) hasta el destino">
+      <path d={path} className="tv-line tv-dash" style={{ fill: 'none' }} />
+      {pts.map(([x, y], i) => {
+        const icon = i === 0 ? 'mdi:laptop' : i === pts.length - 1 ? 'mdi:server' : 'mdi:router';
+        const at = 0.02 + (0.86 * i) / (pts.length - 1);
+        const ly = y < 120 ? y - 32 : y + 40;
+        return (
+          <g key={i}>
+            <Node x={x} y={y} icon={icon} color={i === pts.length - 1 ? '#10b981' : undefined} />
+            {i === 0 && <text x={x} y={ly} className="tv-sub">Tu PC</text>}
+            {i > 0 && i < pts.length - 1 && (
+              <Reveal at={at} total={T}><text x={x} y={ly} className="tv-tag">salto {i} · {times[i]}</text></Reveal>
+            )}
+            {i === pts.length - 1 && <Reveal at={at} total={T}><text x={x - 6} y={ly} className="tv-tag" style={{ fill: '#10b981' }}>destino ✔</text></Reveal>}
+          </g>
+        );
+      })}
+      <SlotPacket path={path} total={T} start={0.02} end={0.88} color="#f59e0b" label="TTL" />
+      <text x={200} y={218} className="tv-sub">Cada router del camino es un salto</text>
+    </Svg>
+  );
+}
+
+/* ---------- Método de diagnóstico ---------- */
+
+function TroubleshootScene() {
+  const T = 10;
+  const steps = [
+    { cmd: 'ipconfig', icon: 'mdi:console' },
+    { cmd: 'ping 127.0.0.1', icon: 'mdi:laptop' },
+    { cmd: 'ping 192.168.1.1', icon: 'mdi:router-network' },
+    { cmd: 'ping 8.8.8.8', icon: 'mdi:earth' },
+    { cmd: 'ping google.com', icon: 'mdi:dns' },
+  ];
+  const failAt = 3;
+  return (
+    <Svg h={246} label="Diagnóstico de abajo hacia arriba: el primer paso que falla indica el problema">
+      {steps.map((s, i) => {
+        const y = 214 - i * 40;
+        const at = 0.06 + i * 0.14;
+        return (
+          <g key={s.cmd}>
+            <rect x={50} y={y - 15} width={250} height={30} rx={8} className="tv-card" />
+            <SvgIcon icon={s.icon} x={70} y={y} size={18} />
+            <text x={186} y={y + 5} className="tv-code">{s.cmd}</text>
+            {i < failAt && <Reveal at={at} total={T}><SvgIcon icon="mdi:check-circle" x={326} y={y} size={24} color="#10b981" /></Reveal>}
+            {i === failAt && <Reveal at={at} total={T}><SvgIcon icon="mdi:close-circle" x={326} y={y} size={24} color="#f43f5e" /></Reveal>}
+            {i > failAt && <Reveal at={at} total={T}><text x={326} y={y + 5} className="tv-sub">—</text></Reveal>}
+          </g>
+        );
+      })}
+      <Reveal at={0.06 + failAt * 0.14 + 0.06} total={T}>
+        <text x={200} y={22} className="tv-tag" style={{ fill: '#f43f5e' }}>Falla el paso 4 → revisar router o proveedor</text>
+      </Reveal>
+      <SlotPacket path="M30 214 L30 54" total={T} start={0.04} end={0.62} color="#f59e0b" />
+    </Svg>
+  );
+}
+
+/* ---------- Periféricos ---------- */
+
+function PeripheralsScene({ mode = 'all' }: { mode?: 'all' | 'in' | 'out' | 'mixed' }) {
+  const ins = [{ i: 'mdi:keyboard-outline', l: 'Teclado' }, { i: 'mdi:mouse', l: 'Mouse' }, { i: 'mdi:webcam', l: 'Cámara' }];
+  const outs = [{ i: 'mdi:monitor', l: 'Monitor' }, { i: 'mdi:printer', l: 'Impresora' }, { i: 'mdi:speaker', l: 'Parlantes' }];
+  const showIn = mode === 'all' || mode === 'in';
+  const showOut = mode === 'all' || mode === 'out';
+  const showMix = mode === 'all' || mode === 'mixed';
+  const ys = [46, 112, 178];
+  return (
+    <Svg h={250} label="Periféricos de entrada, salida y mixtos">
+      <Card x={200} y={112} w={92} h={60} icon="mdi:desktop-tower" label="Equipo" />
+      {showIn && <text x={52} y={16} className="tv-label">Entrada</text>}
+      {showOut && <text x={348} y={16} className="tv-label">Salida</text>}
+      {showIn && ins.map((d, i) => (
+        <g key={d.l}>
+          <line x1={74} y1={ys[i]} x2={154} y2={112} className="tv-line tv-dash" />
+          <Node x={52} y={ys[i]} icon={d.i} r={20} label={d.l} />
+          <Packet path={`M74 ${ys[i]} L154 112`} dur={1.8} offset={i * 0.6} r={4} color={TONES[i]} />
+        </g>
+      ))}
+      {showOut && outs.map((d, i) => (
+        <g key={d.l}>
+          <line x1={246} y1={112} x2={326} y2={ys[i]} className="tv-line tv-dash" />
+          <Node x={348} y={ys[i]} icon={d.i} r={20} label={d.l} />
+          <Packet path={`M246 112 L326 ${ys[i]}`} dur={1.8} offset={i * 0.6} r={4} color={TONES[i + 3]} />
+        </g>
+      ))}
+      {showMix && (
+        <g>
+          <line x1={200} y1={142} x2={200} y2={196} className="tv-line tv-dash" />
+          <Node x={174} y={214} icon="mdi:gesture-tap" r={18} />
+          <Node x={226} y={214} icon="mdi:usb-flash-drive-outline" r={18} />
+          <text x={200} y={246} className="tv-sub">Mixtos: táctil y USB (entran y salen datos)</text>
+          <Packet path="M200 196 L200 144 L200 196" dur={2.4} r={4} color="#8b5cf6" />
+        </g>
+      )}
+    </Svg>
+  );
+}
+
 /* ---------- Componente público ---------- */
 
 function renderScene(spec: VisualSpec) {
@@ -900,6 +1541,21 @@ function renderScene(spec: VisualSpec) {
     case 'gauge': return <GaugeScene value={spec.value} label={spec.label} unit={spec.unit} />;
     case 'tasks': return <TasksScene mode={spec.mode} />;
     case 'users': return <UsersScene mode={spec.mode} />;
+    case 'kernel': return <KernelScene mode={spec.mode} />;
+    case 'process-states': return <ProcessStatesScene />;
+    case 'vmemory': return <VirtualMemoryScene />;
+    case 'interrupt': return <InterruptScene />;
+    case 'boot': return <BootScene />;
+    case 'snapshot': return <SnapshotScene />;
+    case 'vmnet': return <VmNetScene mode={spec.mode} />;
+    case 'encapsulation': return <EncapsulationScene />;
+    case 'utp': return <UtpScene />;
+    case 'mac-switch': return <MacSwitchScene />;
+    case 'nat': return <NatScene />;
+    case 'vlsm': return <VlsmScene base={spec.base} segments={spec.segments} />;
+    case 'tracert': return <TracertScene />;
+    case 'troubleshoot': return <TroubleshootScene />;
+    case 'peripherals': return <PeripheralsScene mode={spec.mode} />;
     default: return null;
   }
 }

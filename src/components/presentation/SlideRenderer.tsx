@@ -14,6 +14,7 @@ import {
   FlowSlide,
   CompareSlide
 } from '../slides';
+import { StepSlide } from '../slides/StepSlide';
 
 interface SlideRendererProps {
   slide: any; // Using any for mock simplicity, should type this properly
@@ -47,6 +48,8 @@ export function SlideRenderer({ slide }: SlideRendererProps) {
       return <FlowSlide {...slide} />;
     case 'compare':
       return <CompareSlide {...slide} />;
+    case 'steps':
+      return <StepSlide {...slide} />;
     case 'closing':
       return <ClosingSlide {...slide} />;
     default:

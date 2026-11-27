@@ -8,6 +8,7 @@ interface PresentationFrameProps {
   headerLeft?: ReactNode;
   headerRight?: ReactNode;
   footerLeft?: ReactNode;
+  footerCenter?: ReactNode;
   footerRight?: ReactNode;
 }
 
@@ -16,6 +17,7 @@ export function PresentationFrame({
   headerLeft,
   headerRight,
   footerLeft,
+  footerCenter,
   footerRight
 }: PresentationFrameProps) {
   return (
@@ -31,7 +33,7 @@ export function PresentationFrame({
       </header>
 
       {/* Canvas */}
-      <main className="presentation-main flex-1 overflow-y-auto overflow-x-hidden relative flex flex-col custom-slide-scroll pb-16 sm:pb-20 lg:pb-0">
+      <main className="presentation-main flex-1 overflow-y-auto overflow-x-hidden relative flex flex-col custom-slide-scroll">
         <div className="absolute inset-0 z-0 opacity-[0.06]">
           <AnimatedBackdrop />
         </div>
@@ -44,11 +46,15 @@ export function PresentationFrame({
       </main>
 
       {/* Footer */}
-      <footer className="presentation-footer h-12 sm:h-14 lg:h-16 px-3 sm:px-6 lg:px-10 flex items-center justify-between shrink-0 border-t border-[var(--color-app-border)] z-10 relative bg-[var(--color-app-surface)]">
-        <div className="text-xs sm:text-sm font-semibold tracking-wider text-[var(--color-app-muted)] uppercase truncate max-w-[60%]">
+      {/* Pie: curso · controles al centro · número de diapositiva */}
+      <footer className="presentation-footer h-14 lg:h-16 px-3 sm:px-6 lg:px-10 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4 shrink-0 border-t border-[var(--color-app-border)] z-10 relative bg-[var(--color-app-surface)]">
+        <div className="text-xs sm:text-sm font-semibold tracking-wider text-[var(--color-app-muted)] uppercase truncate">
           {footerLeft}
         </div>
-        <div className="text-xs sm:text-sm font-bold text-[var(--color-app-muted)] tracking-widest shrink-0 ml-2">
+        <div className="justify-self-center">
+          {footerCenter}
+        </div>
+        <div className="hidden md:block justify-self-end text-xs sm:text-sm font-bold text-[var(--color-app-muted)] tracking-widest truncate">
           {footerRight}
         </div>
       </footer>

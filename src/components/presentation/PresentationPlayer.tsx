@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { PresentationFrame } from './PresentationFrame';
 import { PresentationControls } from './PresentationControls';
 import { SlideRenderer } from './SlideRenderer';
@@ -7,6 +7,7 @@ import { SlideOverview } from './SlideOverview';
 import { ThemeSwitcher } from '../app/ThemeSwitcher';
 import { usePresentation } from '../../hooks/usePresentation';
 import { useKeyboardNavigation } from '../../hooks/useKeyboardNavigation';
+import { StepNavContext, type StepHandler, type StepNav } from './stepNavigation';
 
 interface PresentationPlayerProps {
   slides: any[];
@@ -16,6 +17,7 @@ interface PresentationPlayerProps {
 
 export function PresentationPlayer({ slides, courseCode, contextTitle }: PresentationPlayerProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [controlsVisible, setControlsVisible] = useState(true);
   const [overviewOpen, setOverviewOpen] = useState(false);
   const touchStartXRef = useRef<number | null>(null);
@@ -23,12 +25,51 @@ export function PresentationPlayer({ slides, courseCode, contextTitle }: Present
   
   const { currentIndex, nextSlide, previousSlide, goToSlide, totalSlides } = usePresentation(slides.length);
 
+  // Diapositivas con pasos: primero avanzan sus pasos y luego la diapositiva.
+  const stepHandlerRef = useRef<StepHandler | null>(null);
+  const [entry, setEntry] = useState<'start' | 'end'>('start');
+  const registerStepHandler = useCallback((handler: StepHandler) => {
+    stepHandlerRef.current = handler;
+    return () => {
+      if (stepHandlerRef.current === handler) stepHandlerRef.current = null;
+    };
+  }, []);
+  const stepNav = useMemo<StepNav>(() => ({ register: registerStepHandler, entry }), [registerStepHandler, entry]);
+
+  const handleNext = () => {
+    if (stepHandlerRef.current?.next()) return;
+    setEntry('start');
+    nextSlide();
+  };
+
+  const handlePrev = () => {
+    if (stepHandlerRef.current?.prev()) return;
+    setEntry('end');
+    previousSlide();
+  };
+
+  const handleGoTo = (index: number) => {
+    setEntry('start');
+    goToSlide(index);
+  };
+
   const handleExit = () => {
     if (overviewOpen) {
       setOverviewOpen(false);
       return;
     }
-    navigate(-1);
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(console.error);
+    }
+    // Si la presentación se abrió directo (enlace o pestaña nueva), no hay
+    // página anterior en el historial: navigate(-1) no haría nada.
+    const historyIdx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+    if (historyIdx > 0) {
+      navigate(-1);
+      return;
+    }
+    const parentPath = location.pathname.replace(/\/(?:(?:theory|workshop)\/)?present\/?$/, '') || '/';
+    navigate(parentPath, { replace: true });
   };
 
   const handleFullscreenToggle = () => {
@@ -40,8 +81,8 @@ export function PresentationPlayer({ slides, courseCode, contextTitle }: Present
   };
 
   useKeyboardNavigation({
-    onNext: nextSlide,
-    onPrev: previousSlide,
+    onNext: handleNext,
+    onPrev: handlePrev,
     onFullscreenToggle: handleFullscreenToggle,
     onOverview: () => setOverviewOpen(true),
     onExit: handleExit
@@ -90,11 +131,11 @@ export function PresentationPlayer({ slides, courseCode, contextTitle }: Present
     // Only trigger if horizontal swipe is significantly stronger than vertical scroll
     if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50) {
       if (diffX > 0) {
-        // Swiped Left -> Next slide
-        nextSlide();
+        // Swiped Left -> Next slide (o siguiente paso)
+        handleNext();
       } else {
-        // Swiped Right -> Previous slide
-        previousSlide();
+        // Swiped Right -> Previous slide (o paso anterior)
+        handlePrev();
       }
     }
 
@@ -131,30 +172,33 @@ export function PresentationPlayer({ slides, courseCode, contextTitle }: Present
           </div>
         }
         footerLeft={courseCode}
+        footerCenter={
+          <PresentationControls
+            onNext={handleNext}
+            onPrev={handlePrev}
+            onExit={handleExit}
+            onOverview={() => setOverviewOpen(true)}
+            onGoTo={handleGoTo}
+            currentIndex={currentIndex}
+            totalSlides={totalSlides}
+            isVisible={controlsVisible}
+          />
+        }
         footerRight={`Diapositiva ${currentIndex + 1} de ${totalSlides}`}
       >
-        <div key={currentIndex} className="slide-enter flex-1 flex flex-col min-h-0">
-          <SlideRenderer slide={currentSlideData} />
-        </div>
+        <StepNavContext.Provider value={stepNav}>
+          <div key={currentIndex} className="slide-enter flex-1 flex flex-col min-h-0">
+            <SlideRenderer slide={currentSlideData} />
+          </div>
+        </StepNavContext.Provider>
       </PresentationFrame>
-
-      <PresentationControls
-        onNext={nextSlide}
-        onPrev={previousSlide}
-        onExit={handleExit}
-        onOverview={() => setOverviewOpen(true)}
-        onGoTo={goToSlide}
-        currentIndex={currentIndex}
-        totalSlides={totalSlides}
-        isVisible={controlsVisible}
-      />
 
       {overviewOpen && (
         <SlideOverview
           slides={slides}
           currentIndex={currentIndex}
           onSelect={(index) => {
-            goToSlide(index);
+            handleGoTo(index);
             setOverviewOpen(false);
           }}
           onClose={() => setOverviewOpen(false)}

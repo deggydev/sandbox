@@ -13,6 +13,11 @@ interface PresentationControlsProps {
   isVisible: boolean;
 }
 
+/**
+ * Barra de avance + controles. Vive en el centro del pie de página de la
+ * presentación (no flota sobre la diapositiva). Se atenúa cuando no se mueve
+ * el mouse y vuelve al moverlo.
+ */
 export function PresentationControls({
   onNext,
   onPrev,
@@ -26,13 +31,19 @@ export function PresentationControls({
   const { isFullscreen, toggleFullscreen } = useFullscreen();
 
   return (
-    <>
     <div
-      className={`fixed bottom-[4.25rem] sm:bottom-24 left-1/2 -translate-x-1/2 w-[min(88vw,640px)] z-50 transition-all duration-300 ${
-        isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
+      className={`presentation-controls-dock flex flex-col items-stretch gap-1 transition-opacity duration-300 ${
+        isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
       }`}
     >
-      <div className="presentation-progress flex items-center gap-1 h-4" role="progressbar" aria-valuemin={1} aria-valuemax={totalSlides} aria-valuenow={currentIndex + 1} aria-label={`Diapositiva ${currentIndex + 1} de ${totalSlides}`}>
+      <div
+        className="presentation-progress flex items-center gap-[3px] h-2 px-3"
+        role="progressbar"
+        aria-valuemin={1}
+        aria-valuemax={totalSlides}
+        aria-valuenow={currentIndex + 1}
+        aria-label={`Diapositiva ${currentIndex + 1} de ${totalSlides}`}
+      >
         {Array.from({ length: totalSlides }).map((_, i) => (
           <button
             key={i}
@@ -40,63 +51,62 @@ export function PresentationControls({
             onClick={() => onGoTo(i)}
             aria-label={`Ir a diapositiva ${i + 1}`}
             title={`Diapositiva ${i + 1}`}
-            className={`flex-1 h-1.5 rounded-full transition-all duration-200 hover:h-3 hover:bg-[var(--color-app-primary)] ${
+            className={`flex-1 rounded-full transition-all duration-200 hover:h-2 hover:bg-[var(--color-app-primary)] ${
               i < currentIndex
-                ? 'bg-[var(--color-app-primary)]/60'
+                ? 'h-1 bg-[var(--color-app-primary)]/60'
                 : i === currentIndex
-                ? 'bg-[var(--color-app-primary)] h-3'
-                : 'bg-[var(--color-app-border)]'
+                ? 'h-1.5 bg-[var(--color-app-primary)]'
+                : 'h-1 bg-[var(--color-app-border)]'
             }`}
           />
         ))}
       </div>
+
+      <div className="presentation-controls flex items-center justify-center gap-0.5 sm:gap-1 bg-[var(--color-app-surface)]/90 border border-[var(--color-app-border)] px-1 py-px rounded-full">
+        <IconButton size="sm" className="w-7! h-7!" onClick={onExit} aria-label="Salir" title="Salir (Esc)">
+          <Icon icon="mdi:close" className="text-lg" />
+        </IconButton>
+
+        <div className="w-px h-4 bg-[var(--color-app-border)] mx-0.5" />
+
+        <IconButton size="sm" className="w-7! h-7!" onClick={onOverview} aria-label="Vista general" title="Vista general (G)">
+          <Icon icon="mdi:view-grid-outline" className="text-lg" />
+        </IconButton>
+
+        <div className="w-px h-4 bg-[var(--color-app-border)] mx-0.5" />
+
+        <IconButton
+          size="sm"
+          className="w-7! h-7!"
+          onClick={onPrev}
+          disabled={currentIndex === 0}
+          aria-label="Anterior"
+          title="Anterior (Flecha Izquierda)"
+        >
+          <Icon icon="mdi:chevron-left" className="text-xl" />
+        </IconButton>
+
+        <span className="text-xs sm:text-sm font-bold min-w-[2.75rem] sm:min-w-[3.25rem] text-center text-[var(--color-app-text)] select-none tabular-nums">
+          {currentIndex + 1} / {totalSlides}
+        </span>
+
+        <IconButton
+          size="sm"
+          className="w-7! h-7!"
+          onClick={onNext}
+          disabled={currentIndex === totalSlides - 1}
+          aria-label="Siguiente"
+          title="Siguiente (Flecha Derecha)"
+        >
+          <Icon icon="mdi:chevron-right" className="text-xl" />
+        </IconButton>
+
+        <div className="w-px h-4 bg-[var(--color-app-border)] mx-0.5" />
+
+        <IconButton size="sm" className="w-7! h-7!" onClick={toggleFullscreen} aria-label="Pantalla completa" title="Pantalla completa (F)">
+          <Icon icon={isFullscreen ? 'mdi:fullscreen-exit' : 'mdi:fullscreen'} className="text-lg" />
+        </IconButton>
+      </div>
     </div>
-
-    <div 
-      className={`presentation-controls fixed bottom-3 sm:bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-1 sm:gap-2 bg-[var(--color-app-surface)]/90 backdrop-blur-md border border-[var(--color-app-border)] p-1.5 sm:p-2 rounded-full shadow-2xl transition-all duration-300 z-50 scale-90 sm:scale-100 ${
-        isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
-      }`}
-    >
-       <IconButton onClick={onExit} aria-label="Salir" title="Salir (Esc)">
-        <Icon icon="mdi:close" className="text-lg sm:text-xl" />
-      </IconButton>
-      
-      <div className="w-px h-5 sm:h-6 bg-[var(--color-app-border)] mx-0.5 sm:mx-1" />
-      
-       <IconButton onClick={onOverview} aria-label="Vista general" title="Vista general (G)">
-        <Icon icon="mdi:view-grid-outline" className="text-lg sm:text-xl" />
-      </IconButton>
-      
-      <div className="w-px h-5 sm:h-6 bg-[var(--color-app-border)] mx-0.5 sm:mx-1" />
-
-      <IconButton 
-        onClick={onPrev} 
-        disabled={currentIndex === 0}
-         aria-label="Anterior"
-        title="Anterior (Flecha Izquierda)"
-      >
-        <Icon icon="mdi:chevron-left" className="text-xl sm:text-2xl" />
-      </IconButton>
-
-      <span className="text-xs sm:text-sm font-bold min-w-[2.75rem] sm:min-w-[3.5rem] text-center text-[var(--color-app-text)] select-none">
-        {currentIndex + 1} / {totalSlides}
-      </span>
-
-      <IconButton 
-        onClick={onNext} 
-        disabled={currentIndex === totalSlides - 1}
-         aria-label="Siguiente"
-        title="Siguiente (Flecha Derecha)"
-      >
-        <Icon icon="mdi:chevron-right" className="text-xl sm:text-2xl" />
-      </IconButton>
-      
-      <div className="w-px h-5 sm:h-6 bg-[var(--color-app-border)] mx-0.5 sm:mx-1" />
-
-       <IconButton onClick={toggleFullscreen} aria-label="Pantalla completa" title="Pantalla completa (F)">
-        <Icon icon={isFullscreen ? "mdi:fullscreen-exit" : "mdi:fullscreen"} className="text-lg sm:text-xl" />
-      </IconButton>
-    </div>
-    </>
   );
 }

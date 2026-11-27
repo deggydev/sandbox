@@ -291,7 +291,7 @@ function AsciiTableSvg({
   }
 
   return (
-    <div className="shrink-0" style={{ width: outerW }}>
+    <div className="shrink-0" style={{ width: outerW, maxWidth: '100%' }}>
       <svg viewBox={`0 0 ${outerW} ${outerH}`} width="100%" role="img" className="block">
         <defs>
         <pattern id={`grid-${gridId}`} width={24} height={24} patternUnits="userSpaceOnUse">

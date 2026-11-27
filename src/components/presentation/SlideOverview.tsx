@@ -22,6 +22,7 @@ const typeLabels: Record<string, { icon: string; label: string }> = {
   visual: { icon: 'mdi:motion-play-outline', label: 'Animación' },
   flow: { icon: 'mdi:transit-connection-variant', label: 'Recorrido' },
   compare: { icon: 'mdi:compare-horizontal', label: 'Comparación' },
+  steps: { icon: 'mdi:gesture-tap-button', label: 'Por pasos' },
   closing: { icon: 'mdi:flag-checkered', label: 'Cierre' }
 };
 

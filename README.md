@@ -50,7 +50,7 @@ Ruta: `/courses/:courseId/week/:weekId/session-plan/{theory|workshop}/view`
 ### Presentaciones interactivas
 Ruta: `/courses/:courseId/week/:weekId/{theory|workshop}/present`
 
-- **Fondo interactivo**: red de partículas que se conectan, siguen al mouse y reaccionan al clic.
+- **Fondo interactivo**: red de partículas que flotan y se conectan (no siguen al mouse, para no distraer) y reaccionan al clic.
 - **Animaciones tipo GIF** (SVG animado) de cada tema: capas del SO, planificador de procesos, memoria RAM, buses, hipervisores, topologías de red, modelo OSI, DHCP, DNS, ping, IPv4…
 - **Visuales manipulables**: bits binarios, calculadora de subredes (/24 a /30) y conversor de unidades.
 - **Temas**: claro, oscuro, rosa y sandbox. Todo (incluidas las animaciones) usa las variables del tema.
@@ -84,6 +84,7 @@ Las diapositivas se definen como datos en `src/data/courses/`. Cada una tiene un
 | `exercise` | Ejercicio con `minutes` (temporizador), `visual` y plantilla en `code` |
 | `quiz` | Pregunta con opciones y respuesta revelable |
 | `solution` | Solución oculta que se revela |
+| `steps` | **Por pasos**: figuras SVG que aparecen en secuencia (tarjetas, equipos, flechas, stickers, tablas, bits) con una nota por paso a la derecha y controles Anterior · puntitos · Siguiente · ↺ · Ver todo. Las flechas y el espacio avanzan primero los pasos y luego la diapositiva |
 
 Ejemplo:
 
@@ -98,6 +99,8 @@ Ejemplo:
   caption: 'Planificación round-robin',
 }
 ```
+
+Diapositivas por pasos (`steps`): se escriben en `src/data/courses/piad-224-steps.ts`. Hay 11: semana 15 (encapsulamiento, tabla MAC del switch, Intranet cliente-servidor y la guía "Tu primera red en Packet Tracer") y semana 16 (IPv4 y /prefijo, IP AND máscara, VLSM, DHCP DORA, DNS→HTTP, diagnóstico en 5 pasos y subneteo de 3 oficinas en Packet Tracer). Los decks de las semanas 15 y 16 siguen el orden de los temas del plan de sesión (el `kicker` dice "Tema N") y cada taller es un caso real en Cisco Packet Tracer por partes (semana 15: Botica Santa Rosa, una red 192.168.1.0/24; semana 16: Ferretería El Constructor, 192.168.20.0/24 en tres /27), con tabla de IPs, cables, comandos y tabla de ping. Las tablas de los ejercicios usan `---` y filas con `|` para dibujarse como tabla. El escenario mide 900 × 500 y cada elemento lleva `step` (paso en que aparece), `to` (último paso en que se ve) y `at` (segundos dentro del paso). Tipos de figura: `box`, `device`, `text`, `line`, `packet`, `sticker`, `chip`, `brace`, `bits`, `octets` y `table` (tipados en `StepElement`, `src/components/slides/StepSlide.tsx`). Idea: poco texto, mucha figura.
 
 Escenas disponibles para `visual.kind`: `flow`, `layers`, `network` (`star`, `bus`, `ring`, `mesh`), `scheduler`, `memory`, `binary`, `bus`, `hypervisor`, `terminal`, `filetree`, `waves`, `media`, `scopes`, `osi`, `client-server`, `dhcp`, `dns`, `ping`, `ipv4`, `bits`, `subnet`, `units`, `orbit`, `shield`, `gauge`, `tasks`, `users`. Los parámetros de cada una están tipados en `VisualSpec` (`src/components/visuals/TopicVisual.tsx`).
 

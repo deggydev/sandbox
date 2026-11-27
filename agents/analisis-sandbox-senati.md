@@ -123,7 +123,7 @@ Volumen de contenido medido:
 |---|---|---|---|
 | `piad-221.ts` | 4 | 142 | text 46, exercise 24, cover 16, title 16, callout 10, list 9, closing 8, code 7, quiz 6 |
 | `piad-222.ts` | 4 | 147 | text 55, exercise 26, cover 16, title 16, callout 11, closing 8, list 8, quiz 7 |
-| `piad-223.ts` | 4 | 142 | text 50, exercise 18, cover 16, title 16, callout 14, quiz 11, list 9, closing 8 |
+| `piad-223.ts` | 4 | 155 | text 60, exercise 18, cover 16, title 16, callout 16, quiz 12, list 9, closing 8 |
 | `piad-224.ts` | 2 | 82 | text 27, exercise 17, callout 8, cover 8, title 8, list 6, quiz 4, closing 4 |
 
 Cada semana con contenido tiene 4 secciones (plan teórico, plan taller, presentación teórica, presentación taller) y 4 portadas. Los cursos con 4 semanas tienen `cover: 16`; PIAD-224 tiene `cover: 4`.
@@ -189,7 +189,7 @@ Los componentes usan exclusivamente variables `var(--color-app-*)`, lo que permi
 
 ## 10. Estado verificado
 
-- `pnpm build`: pasa. Genera `dist` de ~2.08 MB; JS principal de 1,220.47 kB (394.39 kB gzip) y CSS de 82.58 kB.
+- `pnpm build`: pasa. Genera `dist` de ~2.08 MB; JS principal de 1,302.49 kB (415.65 kB gzip) y CSS de 102.05 kB.
 - `tsc -b`: pasa sin errores.
 - `pnpm lint`: falla con 73 errores.
 
