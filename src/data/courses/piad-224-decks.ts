@@ -10,7 +10,8 @@
    figuras que aparecen en secuencia) vive en piad-224-steps.ts.
    ========================================================================= */
 
-import { w15EncapSteps, w15MacSwitchSteps, w15IntranetSteps, w15PtGuideSteps, w16Ipv4Steps, w16BinaryAndSteps, w16VlsmSteps, w16DhcpSteps, w16DnsHttpSteps, w16DiagSteps, w16SubnetSteps, w15CaseSteps, w16CaseSteps } from './piad-224-steps';
+import { w15EncapSteps, w15MacSwitchSteps, w15IntranetSteps, w15PtGuideSteps, w16Ipv4Steps, w16BinaryAndSteps, w16VlsmSteps, w16DhcpSteps, w16DnsHttpSteps, w16DiagSteps, w15CaseSteps } from './piad-224-steps';
+import { w16Case1Steps, w16Case2Steps } from './piad-224-cases';
 
 const OS_LAYERS = [
   { icon: 'mdi:account', label: 'Usuario' },
@@ -798,14 +799,21 @@ export const week15Theory = [
 ];
 
 export const week15Workshop = [
-  { id: 'w15-w-1', type: 'cover', title: 'Identifica componentes de red', subtitle: 'Caso real en Cisco Packet Tracer · Semana 15 · HT-03', visual: { kind: 'network', topology: 'star', center: 'mdi:lan' } },
+  { id: 'w15-w-1', type: 'cover', title: 'Identifica componentes de red', subtitle: 'Casos en Cisco Packet Tracer · Semana 15 · HT-03', visual: { kind: 'network', topology: 'star', center: 'mdi:lan' } },
   {
-    id: 'w15-w-2', type: 'interactive-list', title: 'Ruta del taller: la red de la Botica Santa Rosa',
-    items: ['Ejemplo guiado: tu primera red en Packet Tracer.', 'El caso: la Botica Santa Rosa.', 'Parte 1: arma la red (equipos y cables).', 'Parte 2: asigna las IPs.', 'Parte 3: configura el router.', 'Parte 4: Wi-Fi e Intranet.', 'Parte 5: pruebas con ping (completa la tabla).', 'Entrega HT-03.'],
+    id: 'w15-w-2', type: 'interactive-list', title: 'Ruta del taller',
+    items: [
+      'Caso 1 · Guiado: tu primera red (un switch y 3 PCs).',
+      'Caso 2 · Guiado: la Botica Santa Rosa.',
+      'Partes 1 a 3: equipos, cables, IPs y router.',
+      'Partes 4 a 6: Wi-Fi, Intranet y pruebas con ping.',
+      'Caso 3 · Sin guía: Consultorio Dental Sonrisas.',
+      'Entrega HT-03.',
+    ],
   },
   w15PtGuideSteps,
   {
-    id: 'w15-w-3', type: 'exercise', title: 'El caso', subtitle: 'Botica Santa Rosa', minutes: 5,
+    id: 'w15-w-3', type: 'exercise', title: 'Caso 2 · Guiado', subtitle: 'Botica Santa Rosa', minutes: 5,
     functionsToUse: ['Router 2911', 'Switch 2960', 'PC-PT', 'Printer-PT', 'Server-PT', 'AccessPoint-PT', 'Laptop-PT'],
     content: 'La <b>Botica Santa Rosa</b> abre un local nuevo y necesita su red:<br/><br/>• 3 PCs: <b>Caja</b>, <b>Almacén</b> y <b>Gerencia</b>.<br/>• 1 <b>impresora</b> de red para las boletas.<br/>• 1 <b>servidor</b> con la Intranet (lista de precios).<br/>• <b>Wi-Fi</b> para la laptop del gerente.<br/>• 1 <b>router</b>: será la salida a Internet.<br/><br/>Son pocos equipos: basta <b>una sola red</b>, <code>192.168.1.0/24</code> (254 IPs). Aquí no hace falta subnetear.',
     visual: { kind: 'orbit', center: 'mdi:store', label: 'Botica', satellites: ['mdi:router', 'mdi:switch', 'mdi:desktop-classic', 'mdi:printer', 'mdi:server', 'mdi:laptop'] },
@@ -822,10 +830,9 @@ Laptop-PT | LAPTOP-GERENTE | 1`,
   },
   w15CaseSteps,
   {
-    id: 'w15-w-4', type: 'exercise', title: 'Parte 1', subtitle: 'Arma la red: equipos y cables', minutes: 15,
-    functionsToUse: ['Display Name', 'Copper Straight-Through', 'WPC300N', 'Luces verdes'],
-    content: '1. Arrastra los equipos de la lista y cámbiales el nombre (clic → Config → <b>Display Name</b>).<br/>2. Conecta todo con <b>Copper Straight-Through</b> en los puertos de la tabla.<br/>3. Laptop: pestaña Physical → apágala, quita su tarjeta, pon la <b>WPC300N</b> y préndela.<br/>4. Espera a que todas las luces estén en <b>verde</b> (las del router se prenden en la Parte 3).',
-    visual: { kind: 'network', topology: 'star', center: 'mdi:lan' },
+    id: 'w15-w-4', type: 'exercise', title: 'Caso 2 · Parte 1', subtitle: 'Arma la red: equipos y cables', minutes: 15,
+    functionsToUse: ['Network Devices', 'End Devices', 'Display Name', 'Copper Straight-Through', 'WPC300N'],
+    content: '<b>Equipos</b> (panel de abajo a la izquierda)<br/>1. <b>Network Devices → Routers → 2911</b> y <b>Switches → 2960</b>.<br/>2. <b>Network Devices → Wireless Devices → AccessPoint-PT</b>.<br/>3. <b>End Devices</b>: PC (3 veces), Printer, Server y Laptop. Arrástralos al área blanca.<br/>4. Nombre: clic en el equipo → pestaña <b>Config</b> → <b>Display Name</b>.<br/><br/><b>Cables</b><br/>5. Clic en el <b>rayo</b> (Connections) → <b>Copper Straight-Through</b> (línea negra continua).<br/>6. Clic en el primer equipo → elige el <b>puerto</b> de la tabla; clic en el segundo → su puerto.<br/><br/><b>Laptop</b><br/>7. Clic → pestaña <b>Physical</b> → apágala con el botón → arrastra su tarjeta hacia la lista de módulos → arrastra la <b>WPC300N</b> al hueco vacío → préndela.<br/><br/>La luz del router sigue en <b>rojo</b> hasta la Parte 3: es normal.',
     code: `---
 DESDE | PUERTO | HACIA | PUERTO
 R-BOTICA | G0/0 | SW-BOTICA | G0/1
@@ -839,10 +846,9 @@ LAPTOP-GERENTE | Wi-Fi (WPC300N) | AP-BOTICA | —`,
     language: 'text',
   },
   {
-    id: 'w15-w-5b', type: 'exercise', title: 'Parte 2', subtitle: 'Asigna las IPs', minutes: 15,
-    functionsToUse: ['IP Configuration', 'Static', '255.255.255.0', 'Gateway 192.168.1.1'],
-    content: '1. En cada PC, servidor y laptop → Desktop → <b>IP Configuration</b> → <b>Static</b>.<br/>2. Impresora: Config → <b>FastEthernet0</b>.<br/>3. Escribe la IP, la máscara y el gateway de la tabla.<br/><br/>Todos usan la misma máscara y el mismo gateway: están en <b>la misma red</b>.',
-    visual: { kind: 'ipv4', ip: '192.168.1.11', prefix: 24 },
+    id: 'w15-w-5b', type: 'exercise', title: 'Caso 2 · Parte 2', subtitle: 'Asigna las IPs', minutes: 15,
+    functionsToUse: ['Desktop', 'IP Configuration', 'Static', '255.255.255.0', 'Gateway 192.168.1.1'],
+    content: '<b>PCs, servidor y laptop</b><br/>1. Clic en el equipo → pestaña <b>Desktop</b> → <b>IP Configuration</b>.<br/>2. Marca <b>Static</b>.<br/>3. Escribe la <b>IPv4 Address</b>. Al hacer clic en <b>Subnet Mask</b> se llena sola con 255.255.255.0.<br/>4. Escribe el <b>Default Gateway</b>: 192.168.1.1.<br/>5. Cierra con la X: se guarda solo.<br/><br/><b>Impresora</b> (no tiene Desktop)<br/>6. Clic → <b>Config</b> → INTERFACE → <b>FastEthernet0</b> → Static: IP y máscara.<br/>7. <b>Config → Settings</b> → Gateway: 192.168.1.1.<br/><br/>Todos usan la misma máscara y el mismo gateway: están en <b>la misma red</b>.',
     code: `---
 EQUIPO | IP | MÁSCARA | GATEWAY
 R-BOTICA (G0/0) | 192.168.1.1 | 255.255.255.0 | — (en la Parte 3)
@@ -855,9 +861,9 @@ LAPTOP-GERENTE | 192.168.1.30 | 255.255.255.0 | 192.168.1.1`,
     language: 'text',
   },
   {
-    id: 'w15-w-6', type: 'exercise', title: 'Parte 3', subtitle: 'Configura el router', minutes: 10,
-    functionsToUse: ['enable', 'configure terminal', 'interface g0/0', 'no shutdown'],
-    content: '1. Clic en R-BOTICA → pestaña <b>CLI</b>.<br/>2. Si pregunta <i>“initial configuration dialog? [yes/no]”</i>, escribe <code>no</code> y Enter.<br/>3. Escribe los comandos de abajo, uno por línea.<br/>4. La luz entre el router y el switch se pone en <b>verde</b>.',
+    id: 'w15-w-6', type: 'exercise', title: 'Caso 2 · Parte 3', subtitle: 'Configura el router', minutes: 10,
+    functionsToUse: ['CLI', 'enable', 'configure terminal', 'interface g0/0', 'no shutdown'],
+    content: '1. Clic en <b>R-BOTICA</b> → pestaña <b>CLI</b>.<br/>2. Si pregunta <i>“Would you like to enter the initial configuration dialog? [yes/no]”</i>, escribe <code>no</code> y Enter.<br/>3. Da Enter hasta ver <code>Router&gt;</code>.<br/>4. Escribe los comandos de abajo, uno por línea (Enter en cada uno). La tecla <b>Tab</b> completa las palabras.<br/>5. Si sale <code>% Invalid input</code>, revisa lo que escribiste y repite esa línea.<br/>6. La luz entre el router y el switch se pone <b>verde</b>.',
     visual: { kind: 'terminal', title: 'R-BOTICA · CLI', prompt: 'R-BOTICA#', lines: [{ cmd: 'show ip interface brief', out: ['GigabitEthernet0/0  192.168.1.1  YES manual up  up'] }] },
     code: `enable
 configure terminal
@@ -871,9 +877,22 @@ show ip interface brief`,
     language: 'bash',
   },
   {
-    id: 'w15-w-7', type: 'exercise', title: 'Parte 4', subtitle: 'Wi-Fi e Intranet', minutes: 15,
-    functionsToUse: ['AccessPoint-PT', 'SSID', 'Wireless0', 'Services → HTTP', 'Web Browser'],
-    content: '<b>Wi-Fi</b><br/>1. AP-BOTICA → Config → <b>Port 1</b>: SSID <code>Botica-WiFi</code>.<br/>2. LAPTOP-GERENTE → Config → <b>Wireless0</b>: SSID <code>Botica-WiFi</code>. Verás las ondas hacia el AP.<br/><br/><b>Intranet</b><br/>3. SRV-INTRANET → Services → <b>HTTP</b> → edita <code>index.html</code> con el texto de abajo.<br/>4. Desde PC-CAJA → Desktop → <b>Web Browser</b>: abre <code>http://192.168.1.10</code>.',
+    id: 'w15-w-7', type: 'exercise', title: 'Caso 2 · Parte 4', subtitle: 'Wi-Fi para la laptop del gerente', minutes: 10,
+    functionsToUse: ['AccessPoint-PT', 'Config → Port 1', 'SSID', 'Config → Wireless0'],
+    content: '<b>El access point</b><br/>1. Clic en <b>AP-BOTICA</b> → pestaña <b>Config</b>.<br/>2. A la izquierda, en INTERFACE, clic en <b>Port 1</b>.<br/>3. En <b>SSID</b> borra “Default” y escribe <code>Botica-WiFi</code>. Authentication: déjalo en <b>Disabled</b>.<br/><br/><b>La laptop</b><br/>4. Clic en <b>LAPTOP-GERENTE</b> → <b>Config</b> → INTERFACE → <b>Wireless0</b>.<br/>5. En <b>SSID</b> escribe <code>Botica-WiFi</code>, igualito (mayúsculas y guion).<br/>6. Cierra la ventana: aparecen las <b>ondas</b> entre la laptop y el AP.<br/>7. Revisa en <b>Desktop → IP Configuration</b> que siga con 192.168.1.30. Si se borró, vuelve a escribirla.<br/>8. Prueba: <b>Desktop → Command Prompt</b> → <code>ping 192.168.1.1</code>.',
+    visual: { kind: 'waves' },
+    code: `---
+EQUIPO | DÓNDE | CAMPO | VALOR
+AP-BOTICA | Config → Port 1 | SSID | Botica-WiFi
+AP-BOTICA | Config → Port 1 | Authentication | Disabled
+LAPTOP-GERENTE | Config → Wireless0 | SSID | Botica-WiFi
+LAPTOP-GERENTE | Desktop → IP Configuration | IP / Gateway | 192.168.1.30 / .1`,
+    language: 'text',
+  },
+  {
+    id: 'w15-w-7b', type: 'exercise', title: 'Caso 2 · Parte 5', subtitle: 'La Intranet en el servidor', minutes: 10,
+    functionsToUse: ['Services → HTTP', 'index.html (edit)', 'Save', 'Web Browser'],
+    content: '<b>La página en el servidor</b><br/>1. Clic en <b>SRV-INTRANET</b> → pestaña <b>Services</b> → a la izquierda <b>HTTP</b>.<br/>2. Revisa que HTTP esté en <b>On</b>.<br/>3. En la lista de archivos, en <code>index.html</code> clic en <b>(edit)</b>.<br/>4. Borra todo el texto y escribe el código de la derecha.<br/>5. Clic en <b>Save</b>. Si pregunta si lo reemplaza, <b>Yes</b>.<br/><br/><b>Ábrela desde una PC</b><br/>6. Clic en <b>PC-CAJA</b> → <b>Desktop → Web Browser</b>.<br/>7. En URL escribe <code>http://192.168.1.10</code> → <b>Go</b>. Debe salir “Botica Santa Rosa - Intranet”.<br/>8. Repite desde la laptop: así pruebas que el Wi-Fi también llega.',
     visual: { kind: 'client-server', request: 'GET /', response: '200 OK' },
     code: `<html>
   <body>
@@ -884,10 +903,9 @@ show ip interface brief`,
     language: 'html',
   },
   {
-    id: 'w15-w-8', type: 'exercise', title: 'Parte 5', subtitle: 'Pruebas con ping: completa la tabla', minutes: 15,
+    id: 'w15-w-8', type: 'exercise', title: 'Caso 2 · Parte 6', subtitle: 'Pruebas con ping: completa la tabla', minutes: 15,
     functionsToUse: ['Command Prompt', 'ping', 'show mac address-table', 'Simulation'],
-    content: 'Desde <b>Desktop → Command Prompt</b> de cada equipo haz estos ping. Todos deben responder <b>Reply from…</b><br/><br/>• El primer intento puede salir <i>Request timed out</i>: la PC está buscando la MAC (ARP). Repite.<br/>• Si falla: revisa luces verdes, IP, máscara y gateway.<br/>• Al final: SW-BOTICA → CLI → <code>show mac address-table</code> y captura un ping en modo <b>Simulation</b>.',
-    visual: { kind: 'ping', target: '192.168.1.12' },
+    content: '1. Clic en el equipo de la columna DESDE → <b>Desktop → Command Prompt</b>.<br/>2. Escribe el comando y presiona Enter. Debe salir <b>Reply from…</b> y <b>Lost = 0</b>. Marca ✔.<br/>3. La primera vez puede salir <i>Request timed out</i>: la PC está buscando la MAC (ARP). Repite.<br/>4. Si falla: revisa luces verdes, IP, máscara y gateway.<br/><br/><b>Para el informe</b><br/>5. <b>SW-BOTICA → CLI</b> → Enter → <code>show mac address-table</code>. Captura la tabla.<br/>6. Abajo a la derecha, clic en <b>Simulation</b>. En <b>Edit Filters</b> deja solo <b>ICMP</b>. Haz un ping y dale <b>Play</b>: mira el sobre viajar. Captura.',
     code: `---
 N° | DESDE | HACER | QUÉ PRUEBA | ✔
 1 | PC-CAJA | ping 192.168.1.12 | PC a PC | ☐
@@ -900,17 +918,32 @@ N° | DESDE | HACER | QUÉ PRUEBA | ✔
     language: 'text',
   },
   {
-    id: 'w15-w-9', type: 'exercise', title: 'Entrega', subtitle: 'HT-03 La red de la Botica', minutes: 10,
+    id: 'w15-w-c3', type: 'exercise', title: 'Caso 3 · Sin guía', subtitle: 'Consultorio Dental Sonrisas: hazlo tú solo', minutes: 30,
+    functionsToUse: ['192.168.5.0/24', 'Router 2911', 'Switch 2960', 'AccessPoint-PT', 'Server-PT → HTTP'],
+    content: 'El <b>Consultorio Dental Sonrisas</b> necesita su red. Usa la red <code>192.168.5.0/24</code>.<br/><br/><b>Lo que pide el consultorio</b><br/>1. 2 PCs: <b>Recepción</b> y <b>Doctor</b>, y una <b>impresora</b> de red.<br/>2. Un <b>servidor</b> con la Intranet: una página con los horarios de atención.<br/>3. <b>Wi-Fi</b> para la laptop de la asistente, con el nombre de red (SSID) que tú elijas.<br/>4. Un <b>router</b> que sea el gateway de todos.<br/>5. Todos deben responder al ping y abrir la Intranet.<br/><br/>Aquí no hay IPs ni comandos: tú decides los nombres, los puertos y las IPs. Usa la botica como modelo.',
+    visual: { kind: 'orbit', center: 'mdi:tooth-outline', label: 'Consultorio', satellites: ['mdi:router', 'mdi:switch', 'mdi:desktop-classic', 'mdi:printer', 'mdi:server', 'mdi:laptop'] },
+    code: `---
+DEBES ENTREGAR | ✔
+Plano en PT con los nombres (Display Name) | ☐
+Tabla de IPs: equipo, IP, máscara y gateway | ☐
+Tabla de cables: desde, puerto, hacia, puerto | ☐
+Router con hostname e IP | ☐
+Laptop por Wi-Fi e Intranet abierta | ☐
+5 pruebas de ping con capturas | ☐`,
+    language: 'text',
+  },
+  {
+    id: 'w15-w-9', type: 'exercise', title: 'Entrega', subtitle: 'HT-03 Identifica componentes de red', minutes: 10,
     functionsToUse: ['.pkt', 'Note', 'Capturas'],
-    content: 'Sube tu archivo <b>HT03_Apellido.pkt</b> y un documento con:<br/><br/>1. Captura del plano, rotulado con la herramienta <b>Note</b>.<br/>2. La tabla de ping completa (Parte 5) con capturas.<br/>3. La Intranet abierta en el Web Browser.<br/>4. La salida de <code>show mac address-table</code>.<br/>5. Responde: ¿es LAN o WLAN? ¿Qué topología es? ¿Qué cables usaste?',
+    content: 'Sube <b>dos archivos</b> y un documento:<br/><br/>• <b>HT03_Botica_Apellido.pkt</b> (Caso 2).<br/>• <b>HT03_Consultorio_Apellido.pkt</b> (Caso 3).<br/><br/>En el documento:<br/>1. Captura de cada plano, rotulado con la herramienta <b>Note</b>.<br/>2. Las tablas de ping completas, con capturas.<br/>3. La Intranet abierta en el Web Browser.<br/>4. La salida de <code>show mac address-table</code>.<br/>5. Responde: ¿es LAN o WLAN? ¿Qué topología es? ¿Qué cables usaste?',
     code: `---
 CHECKLIST HT-03 | ✔
-Equipos con su nombre (Display Name) | ☐
-Cables en los puertos de la tabla | ☐
-IPs, máscara y gateway en todos | ☐
-Router con hostname e IP en G0/0 | ☐
-Laptop conectada a Botica-WiFi | ☐
-7 pruebas de ping/web correctas | ☐`,
+Botica: equipos con su nombre y cables en su puerto | ☐
+Botica: IPs, máscara y gateway en todos | ☐
+Botica: router con hostname e IP en G0/0 | ☐
+Botica: laptop en Botica-WiFi e Intranet abierta | ☐
+Botica: 7 pruebas de ping/web correctas | ☐
+Consultorio: funcionando, con sus tablas | ☐`,
     language: 'text',
   },
   {
@@ -918,19 +951,7 @@ Laptop conectada a Botica-WiFi | ☐
     content: '• Guarda tu archivo <b>.pkt</b> cada cierto tiempo.<br/>• No desconectes cables del laboratorio sin autorización.<br/>• No mires a un conector de fibra óptica.<br/>• Reporta equipos dañados.',
     visual: { kind: 'shield', label: 'Laboratorio seguro' },
   },
-  {
-    id: 'w15-w-11', type: 'quiz', title: 'Reto del taller',
-    question: 'En la botica, ¿qué cable usas para conectar PC-CAJA al switch?',
-    options: ['Copper Cross-Over', 'Copper Straight-Through', 'Console', 'Serial DCE'], answer: 'Copper Straight-Through',
-    explanation: 'Equipos distintos (PC y switch) se unen con cable directo. El cruzado es para equipos iguales; el de consola, para configurar.',
-  },
-  {
-    id: 'w15-w-11b', type: 'quiz', title: 'Reto del taller',
-    question: 'PC-CAJA hace ping a 192.168.1.1 y no responde, pero sí llega a las otras PCs. ¿Qué revisas primero?',
-    options: ['La impresora', 'El router: IP de G0/0 y no shutdown', 'El Wi-Fi', 'El servidor'], answer: 'El router: IP de G0/0 y no shutdown',
-    explanation: 'Si la LAN funciona pero el .1 no responde, el problema está en el router: falta su IP o el puerto sigue apagado (sin no shutdown).',
-  },
-  { id: 'w15-w-12', type: 'closing', title: 'Fin del taller', subtitle: 'Entrega HT03_Apellido.pkt con la Intranet de la botica funcionando.' },
+  { id: 'w15-w-12', type: 'closing', title: 'Fin del taller', subtitle: 'Entrega la botica y el consultorio funcionando en Packet Tracer.' },
 ];
 
 /* ============================== SEMANA 16 ==============================
@@ -1041,178 +1062,50 @@ export const week16Theory = [
 ];
 
 export const week16Workshop = [
-  { id: 'w16-w-1', type: 'cover', title: 'Configura redes LAN/WLAN', subtitle: 'Caso real en Cisco Packet Tracer · Semana 16 · HT-04', visual: { kind: 'network', topology: 'star', center: 'mdi:router-wireless' } },
+  { id: 'w16-w-1', type: 'cover', title: 'Configura redes LAN/WLAN', subtitle: 'Casos en Cisco Packet Tracer · Semana 16 · HT-04', visual: { kind: 'network', topology: 'star', center: 'mdi:router-wireless' } },
   {
-    id: 'w16-w-2', type: 'interactive-list', title: 'Ruta del taller: la red de la Ferretería El Constructor',
-    items: ['Ejemplo guiado: subredes para tres oficinas.', 'El caso: Ferretería El Constructor.', 'Parte 1: el subneteo (tabla de redes).', 'Parte 2: arma la red.', 'Parte 3: configura el router.', 'Parte 4: configura los switches.', 'Parte 5: IPs de PCs y servidor.', 'Parte 6: servidor web, DNS y Wi-Fi seguro.', 'Parte 7: pruebas con ping (completa la tabla).', 'Extra: DHCP en el router.', 'Entrega HT-04.'],
+    id: 'w16-w-2', type: 'interactive-list', title: 'Ruta del taller',
+    items: [
+      'Caso 1 · Guiado: Distribuidora Los Andes (3 subredes /26 y un router).',
+      'Caso 2 · Guiado: Ferretería El Constructor (subredes /27, switches, web, DNS, Wi-Fi WPA2 y DHCP).',
+      'Caso 3 · Sin guía: Colegio San Martín (VLSM).',
+      'Entrega HT-04.',
+    ],
   },
-  w16SubnetSteps,
+  w16Case1Steps,
+  w16Case2Steps,
   {
-    id: 'w16-w-3', type: 'exercise', title: 'El caso', subtitle: 'Ferretería El Constructor', minutes: 5,
-    functionsToUse: ['Router 2911', 'Switch 2960 ×3', 'PC-PT', 'Server-PT', 'AccessPoint-PT', 'Laptop-PT'],
-    content: 'La <b>Ferretería El Constructor</b> tiene 3 áreas y su proveedor le dio la red <code>192.168.20.0/24</code>:<br/><br/>• <b>Ventas</b>: 20 equipos (con laptops por Wi-Fi).<br/>• <b>Almacén</b>: 12 equipos.<br/>• <b>Administración</b>: 8 equipos y el servidor.<br/><br/>Cada área debe tener <b>su propia subred</b> y el router las une. En Packet Tracer armamos 2 equipos por área: los demás se agregan igual.',
-    visual: { kind: 'orbit', center: 'mdi:hammer-wrench', label: 'Ferretería', satellites: ['mdi:router', 'mdi:switch', 'mdi:desktop-classic', 'mdi:server', 'mdi:access-point', 'mdi:laptop'] },
+    id: 'w16-w-c3', type: 'exercise', title: 'Caso 3 · Sin guía', subtitle: 'Colegio San Martín: hazlo tú solo', minutes: 45,
+    functionsToUse: ['VLSM', 'Router 2911', 'Switch 2960', 'Server-PT → HTTP y DNS', 'WPA2-PSK', 'ip dhcp pool'],
+    content: 'El <b>Colegio San Martín</b> te contrata para armar su red. Su proveedor le dio <code>192.168.30.0/24</code>.<br/><br/><b>Lo que pide el colegio</b><br/>1. Una subred por área con <b>VLSM</b>: empieza por la más grande.<br/>2. Un <b>router</b> que una las 3 áreas y un <b>switch</b> por área, con nombre, clave e IP de administración.<br/>3. Un <b>servidor</b> en Dirección con la página <code>colegio.local</code> (HTTP y DNS).<br/>4. <b>Wi-Fi con WPA2</b> para Docentes, con el nombre y la clave que tú elijas.<br/>5. El Laboratorio recibe sus IPs por <b>DHCP</b> desde el router.<br/>6. Arma tu propia tabla de pruebas: al menos 6 ping y la página web.<br/><br/>Aquí no hay IPs ni comandos: usa los casos 1 y 2 como modelo.',
     code: `---
-EQUIPO EN PT | NOMBRE | ÁREA
-Router 2911 | R-FERRETERIA | une las 3 áreas
-Switch 2960 | SW-VENTAS | Ventas
-Switch 2960 | SW-ALMACEN | Almacén
-Switch 2960 | SW-ADMIN | Administración
-PC-PT | PC-V1, PC-V2 | Ventas
-AccessPoint-PT | AP-VENTAS | Ventas
-Laptop-PT | LAPTOP-V1 | Ventas (Wi-Fi)
-PC-PT | PC-A1, PC-A2 | Almacén
-Server-PT | SRV-FERRETERIA | Administración
-PC-PT | PC-ADM1 | Administración`,
+ÁREA | EQUIPOS REALES | EN PACKET TRACER
+Laboratorio | 50 PCs | 2 PCs (IP por DHCP)
+Docentes | 20 equipos | 1 PC y 1 laptop por Wi-Fi
+Dirección | 10 equipos | 1 PC y el servidor
+
+---
+DEBES ENTREGAR | ✔
+Tabla VLSM: red, máscara, gateway, rango y broadcast | ☐
+Tabla de IPs y de cables | ☐
+Router y switches configurados | ☐
+colegio.local abre desde las 3 áreas | ☐
+Wi-Fi WPA2 y DHCP funcionando | ☐
+Tu tabla de pruebas con capturas | ☐`,
     language: 'text',
   },
   {
-    id: 'w16-w-4b', type: 'exercise', title: 'Parte 1', subtitle: 'El subneteo', minutes: 15,
-    functionsToUse: ['20 equipos → /27', 'Máscara .224', 'Salto 32', 'Gateway = 1.ª IP útil'],
-    content: '1. El área más grande tiene <b>20</b> equipos: 2⁵ − 2 = 30 ≥ 20 → <b>5 bits</b> de host.<br/>2. Prefijo: 32 − 5 = <b>/27</b> → máscara <code>255.255.255.224</code>.<br/>3. Salto: 256 − 224 = <b>32</b> → las subredes empiezan en .0, .32 y .64.<br/>4. El <b>gateway</b> de cada área es su primera IP útil: va en el puerto del router.<br/><br/>Usa esta tabla en todas las partes que siguen.',
-    visual: { kind: 'subnet', base: '192.168.20.0', prefix: 27 },
-    code: `---
-ÁREA | RED | MÁSCARA | GATEWAY | RANGO ÚTIL | BROADCAST
-Ventas | 192.168.20.0/27 | 255.255.255.224 | .1 | .1 – .30 | .31
-Almacén | 192.168.20.32/27 | 255.255.255.224 | .33 | .33 – .62 | .63
-Administración | 192.168.20.64/27 | 255.255.255.224 | .65 | .65 – .94 | .95
-Libre | 192.168.20.96 en adelante | — | — | para crecer | —`,
-    language: 'text',
-  },
-  w16CaseSteps,
-  {
-    id: 'w16-w-5', type: 'exercise', title: 'Parte 2', subtitle: 'Arma la red: equipos y cables', minutes: 15,
-    functionsToUse: ['Display Name', 'Copper Straight-Through', 'WPC300N'],
-    content: '1. Arrastra los equipos y cámbiales el nombre (Config → <b>Display Name</b>).<br/>2. Conecta todo con <b>Copper Straight-Through</b> en los puertos de la tabla.<br/>3. LAPTOP-V1: apágala, pon la tarjeta <b>WPC300N</b> y préndela.<br/>4. Los cables del router quedan en rojo hasta la Parte 3: es normal.',
-    visual: { kind: 'network', topology: 'star', center: 'mdi:router-network' },
-    code: `---
-DESDE | PUERTO | HACIA | PUERTO
-R-FERRETERIA | G0/0 | SW-VENTAS | G0/1
-R-FERRETERIA | G0/1 | SW-ALMACEN | G0/1
-R-FERRETERIA | G0/2 | SW-ADMIN | G0/1
-PC-V1 / PC-V2 | FastEthernet0 | SW-VENTAS | Fa0/1 / Fa0/2
-AP-VENTAS | Port 0 | SW-VENTAS | Fa0/3
-PC-A1 / PC-A2 | FastEthernet0 | SW-ALMACEN | Fa0/1 / Fa0/2
-SRV-FERRETERIA | FastEthernet0 | SW-ADMIN | Fa0/1
-PC-ADM1 | FastEthernet0 | SW-ADMIN | Fa0/2
-LAPTOP-V1 | Wi-Fi (WPC300N) | AP-VENTAS | —`,
-    language: 'text',
-  },
-  {
-    id: 'w16-w-6', type: 'exercise', title: 'Parte 3', subtitle: 'Configura el router', minutes: 15,
-    functionsToUse: ['interface g0/x', 'ip address', 'no shutdown', 'show ip interface brief'],
-    content: '1. R-FERRETERIA → <b>CLI</b>. Si pregunta <i>“initial configuration dialog?”</i>, responde <code>no</code>.<br/>2. Cada puerto lleva el <b>gateway</b> de su área (Parte 1).<br/>3. Al final, <code>show ip interface brief</code> debe mostrar los 3 puertos en <b>up up</b>.',
-    visual: { kind: 'terminal', title: 'R-FERRETERIA · CLI', prompt: 'R-FERRETERIA#', lines: [{ cmd: 'show ip interface brief', out: ['Gig0/0  192.168.20.1   up  up', 'Gig0/1  192.168.20.33  up  up', 'Gig0/2  192.168.20.65  up  up'] }] },
-    code: `enable
-configure terminal
-hostname R-FERRETERIA
-interface g0/0
- description VENTAS
- ip address 192.168.20.1 255.255.255.224
- no shutdown
-interface g0/1
- description ALMACEN
- ip address 192.168.20.33 255.255.255.224
- no shutdown
-interface g0/2
- description ADMINISTRACION
- ip address 192.168.20.65 255.255.255.224
- no shutdown
-end
-copy running-config startup-config
-show ip interface brief`,
-    language: 'bash',
-  },
-  {
-    id: 'w16-w-7', type: 'exercise', title: 'Parte 4', subtitle: 'Configura los switches', minutes: 15,
-    functionsToUse: ['hostname', 'enable secret', 'interface vlan 1', 'ip default-gateway'],
-    content: 'En cada switch → <b>CLI</b>. El ejemplo es SW-VENTAS; en los otros dos cambia el nombre, la IP y el gateway:<br/><br/>• <b>SW-VENTAS</b>: IP <code>192.168.20.2</code> · gateway <code>192.168.20.1</code><br/>• <b>SW-ALMACEN</b>: IP <code>192.168.20.34</code> · gateway <code>192.168.20.33</code><br/>• <b>SW-ADMIN</b>: IP <code>192.168.20.66</code> · gateway <code>192.168.20.65</code><br/><br/>La IP del switch sirve para administrarlo; el gateway, para que responda desde otras áreas.',
-    visual: { kind: 'network', topology: 'star', center: 'mdi:switch' },
-    code: `enable
-configure terminal
-hostname SW-VENTAS
-enable secret Ferre2026
-interface vlan 1
- ip address 192.168.20.2 255.255.255.224
- no shutdown
-exit
-ip default-gateway 192.168.20.1
-end
-copy running-config startup-config`,
-    language: 'bash',
-  },
-  {
-    id: 'w16-w-8', type: 'exercise', title: 'Parte 5', subtitle: 'IPs de las PCs y el servidor', minutes: 15,
-    functionsToUse: ['IP Configuration', 'Static', 'Gateway del área', 'DNS 192.168.20.70'],
-    content: 'Desktop → <b>IP Configuration</b> → <b>Static</b> en cada equipo.<br/><br/><b>¡Ojo!</b> El gateway <b>cambia según el área</b>: es la IP del puerto del router de esa área. Es el error más común: si lo pones mal, el ping a otra área falla.',
-    visual: { kind: 'ipv4', ip: '192.168.20.42', prefix: 27 },
-    code: `---
-EQUIPO | IP | MÁSCARA | GATEWAY | DNS
-PC-V1 | 192.168.20.10 | 255.255.255.224 | 192.168.20.1 | 192.168.20.70
-PC-V2 | 192.168.20.11 | 255.255.255.224 | 192.168.20.1 | 192.168.20.70
-LAPTOP-V1 | 192.168.20.12 | 255.255.255.224 | 192.168.20.1 | 192.168.20.70
-PC-A1 | 192.168.20.42 | 255.255.255.224 | 192.168.20.33 | 192.168.20.70
-PC-A2 | 192.168.20.43 | 255.255.255.224 | 192.168.20.33 | 192.168.20.70
-SRV-FERRETERIA | 192.168.20.70 | 255.255.255.224 | 192.168.20.65 | —
-PC-ADM1 | 192.168.20.74 | 255.255.255.224 | 192.168.20.65 | 192.168.20.70`,
-    language: 'text',
-  },
-  {
-    id: 'w16-w-9', type: 'exercise', title: 'Parte 6', subtitle: 'Servidor web, DNS y Wi-Fi seguro', minutes: 20,
-    functionsToUse: ['Services → HTTP', 'Services → DNS', 'WPA2-PSK', 'Wireless0'],
-    content: '<b>Servidor</b><br/>1. SRV-FERRETERIA → Services → <b>HTTP</b>: edita <code>index.html</code> con el texto de abajo.<br/>2. Services → <b>DNS</b> → On. Name <code>ferreteria.local</code>, Type <b>A Record</b>, Address <code>192.168.20.70</code> → <b>Add</b>.<br/><br/><b>Wi-Fi seguro</b><br/>3. AP-VENTAS → Config → <b>Port 1</b>: SSID <code>Ferreteria-Ventas</code>, <b>WPA2-PSK</b>, clave <code>Ventas2026!</code>.<br/>4. LAPTOP-V1 → Config → <b>Wireless0</b>: el mismo SSID, WPA2-PSK y la misma clave.',
-    visual: { kind: 'client-server', request: 'GET /', response: '200 OK' },
-    code: `<html>
-  <body>
-    <h1>Ferretería El Constructor - Intranet</h1>
-    <p>Stock y precios por área</p>
-  </body>
-</html>`,
-    language: 'html',
-  },
-  {
-    id: 'w16-w-10', type: 'exercise', title: 'Parte 7', subtitle: 'Pruebas con ping: completa la tabla', minutes: 15,
-    functionsToUse: ['Command Prompt', 'ping', 'Web Browser', 'ipconfig'],
-    content: 'Desde <b>Desktop → Command Prompt</b>. Todos deben responder <b>Reply from…</b><br/><br/>• El primer ping a otra área puede perder 1 o 2 respuestas (ARP): repite.<br/>• Si falla solo hacia otras áreas: revisa el <b>gateway</b> de la PC y el puerto del router.<br/>• Si falla por nombre pero no por IP: revisa el <b>DNS</b>.',
-    visual: { kind: 'troubleshoot' },
-    code: `---
-N° | DESDE | HACER | QUÉ PRUEBA | ✔
-1 | PC-V1 | ping 192.168.20.11 | misma área (switch) | ☐
-2 | PC-V1 | ping 192.168.20.1 | su gateway | ☐
-3 | PC-V1 | ping 192.168.20.42 | otra área (pasa el router) | ☐
-4 | PC-A1 | ping 192.168.20.70 | llega al servidor | ☐
-5 | LAPTOP-V1 | ping 192.168.20.74 | Wi-Fi → Administración | ☐
-6 | PC-ADM1 | ping 192.168.20.2 | el switch de Ventas | ☐
-7 | PC-A2 | ping ferreteria.local | el DNS | ☐
-8 | PC-V2 | http://ferreteria.local | la Intranet (Web Browser) | ☐`,
-    language: 'text',
-  },
-  {
-    id: 'w16-w-11', type: 'exercise', title: 'Extra', subtitle: 'DHCP en el router para Almacén', minutes: 10,
-    functionsToUse: ['ip dhcp excluded-address', 'ip dhcp pool', 'default-router', 'dns-server'],
-    content: 'Que las PCs de Almacén reciban su IP solas:<br/><br/>1. En R-FERRETERIA → CLI escribe los comandos de abajo.<br/>2. En PC-A2 → IP Configuration → <b>DHCP</b>.<br/>3. Debe recibir una IP desde <code>.46</code>, máscara .224, gateway .33 y DNS .70. Compruébalo con <code>ipconfig</code>.<br/>4. Repite el ping n.° 7 desde PC-A2.',
-    visual: { kind: 'dhcp' },
-    code: `configure terminal
-ip dhcp excluded-address 192.168.20.33 192.168.20.45
-ip dhcp pool ALMACEN
- network 192.168.20.32 255.255.255.224
- default-router 192.168.20.33
- dns-server 192.168.20.70
-end`,
-    language: 'bash',
-  },
-  {
-    id: 'w16-w-12', type: 'exercise', title: 'Entrega', subtitle: 'HT-04 La red de la ferretería', minutes: 10,
+    id: 'w16-w-12', type: 'exercise', title: 'Entrega', subtitle: 'HT-04 Configura redes LAN/WLAN', minutes: 10,
     functionsToUse: ['.pkt', 'Capturas', 'show ip interface brief'],
-    content: 'Sube tu archivo <b>HT04_Apellido.pkt</b> y un documento con:<br/><br/>1. La tabla de subredes (Parte 1).<br/>2. <code>show ip interface brief</code> del router.<br/>3. La configuración de un switch (<code>show running-config</code>).<br/>4. La tabla de ping completa (Parte 7) con capturas.<br/>5. La Intranet abierta con <code>http://ferreteria.local</code>.<br/>6. La laptop conectada con WPA2.',
+    content: 'Sube <b>tres archivos</b> y un documento:<br/><br/>• <b>HT04_Andes_Apellido.pkt</b> (Caso 1).<br/>• <b>HT04_Ferreteria_Apellido.pkt</b> (Caso 2).<br/>• <b>HT04_Colegio_Apellido.pkt</b> (Caso 3).<br/><br/>En el documento: las tablas de subredes, <code>show ip interface brief</code> de cada router, las tablas de ping con capturas y, del Caso 3, cómo calculaste el VLSM.',
     code: `---
 CHECKLIST HT-04 | ✔
-Subredes /27 correctas (Ventas, Almacén, Adm.) | ☐
-Router: 3 puertos up up con su gateway | ☐
-Switches: nombre, clave, IP y gateway | ☐
-PCs y servidor con IP, máscara, gateway y DNS | ☐
-Wi-Fi Ferreteria-Ventas con WPA2-PSK | ☐
-8 pruebas de ping/web correctas | ☐`,
+Caso 1: 3 subredes /26 y ping entre oficinas | ☐
+Caso 2: router, switches e IPs con el gateway de su área | ☐
+Caso 2: web y DNS con ferreteria.local | ☐
+Caso 2: Wi-Fi WPA2 y DHCP en Almacén | ☐
+Caso 3: VLSM bien calculado | ☐
+Caso 3: todo funcionando, con tu tabla de pruebas | ☐`,
     language: 'text',
   },
   {
@@ -1220,17 +1113,5 @@ Wi-Fi Ferreteria-Ventas con WPA2-PSK | ☐
     content: '• Guarda tu archivo <b>.pkt</b> cada cierto tiempo.<br/>• No manipules routers ni switches reales <b>energizados</b> por dentro.<br/>• No compartas la clave del Wi-Fi.<br/>• No te conectes a redes abiertas para hacer el trabajo.',
     visual: { kind: 'shield', label: 'Red y equipos seguros' },
   },
-  {
-    id: 'w16-w-14', type: 'quiz', title: 'Reto del taller',
-    question: 'PC-A1 (192.168.20.42) llega a PC-A2, pero no a Ventas. ¿Qué gateway debe tener?',
-    options: ['192.168.20.1', '192.168.20.33', '192.168.20.65', '192.168.20.70'], answer: '192.168.20.33',
-    explanation: 'PC-A1 está en Almacén (192.168.20.32/27). Su gateway es el puerto G0/1 del router: 192.168.20.33.',
-  },
-  {
-    id: 'w16-w-14b', type: 'quiz', title: 'Reto del taller',
-    question: 'ping 192.168.20.70 responde, pero ping ferreteria.local falla. ¿Qué falta?',
-    options: ['El gateway', 'El registro en el DNS del servidor', 'El cable del switch', 'La máscara'], answer: 'El registro en el DNS del servidor',
-    explanation: 'Si llegas por IP pero no por nombre, el problema es el DNS: revisa que el servicio esté en On y que exista el registro ferreteria.local.',
-  },
-  { id: 'w16-w-15', type: 'closing', title: 'Fin del taller', subtitle: 'Entrega HT04_Apellido.pkt y tu informe. ¡Buen cierre de módulo!' },
+  { id: 'w16-w-15', type: 'closing', title: 'Fin del taller', subtitle: 'Entrega tus tres redes y tu informe. ¡Buen cierre de módulo!' },
 ];

@@ -104,129 +104,6 @@ export const w16Ipv4Steps = {
   sources: 'IETF RFC 791 (IPv4) · RFC 4632 (CIDR, notación /prefijo) · RFC 1918 (direcciones privadas) · Google Public DNS (8.8.8.8).',
 };
 
-/* ------------------- Semana 16 · Taller · Subneteo en Cisco Packet Tracer ------------------- */
-
-const subnetSteps: StepInfo[] = [
-  {
-    title: 'El problema',
-    text: 'Nos dan una sola red: <b>192.168.10.0/24</b>, para 3 oficinas. Si todos están juntos, el tráfico de una oficina llega a todas y no hay orden. <b>Subnetear</b> es partir esa red en redes más pequeñas: una por oficina.',
-  },
-  {
-    title: '¿Cuántos bits presto?',
-    text: 'Busco el menor <i>n</i> con 2ⁿ ≥ 3 oficinas: <b>n = 2</b>. Con 2 bits salen 4 subredes (una queda libre para crecer). Los 6 bits que quedan dan 64 direcciones por subred: <b>62 equipos</b>, alcanza para la oficina más grande (50).',
-  },
-  {
-    title: 'El rango de cada oficina',
-    text: 'Sumo el salto de 64: las subredes empiezan en <b>.0, .64, .128 y .192</b>. En cada una, la primera dirección es la red, la última es el broadcast y lo del medio es para los equipos. Al router (gateway) le damos la <b>primera IP útil</b>.',
-  },
-  {
-    title: 'Arma la red en Packet Tracer',
-    text: 'Usa un <b>Router 2911</b> (trae 3 puertos: G0/0, G0/1 y G0/2), un <b>Switch 2960</b> por oficina y <b>PC-PT</b>. Conecta todo con cable <b>directo de cobre</b> (Copper Straight-Through). Cada puerto del router es el gateway de una oficina.',
-  },
-  {
-    title: 'Configura y prueba',
-    text: 'En el router entra a cada interfaz, ponle la primera IP de su subred con la máscara 255.255.255.192 y actívala con <code>no shutdown</code>. En cada PC: IP, máscara y gateway de su oficina. Prueba con <code>ping</code> de una oficina a otra: si responde, el router une bien las subredes.',
-  },
-];
-
-const PC_Y = 410;
-
-const subnetElements: StepElement[] = [
-  /* Paso 1: el problema */
-  { id: 'box-net', kind: 'box', step: 0, to: 2, at: 0.2, x: 300, y: 18, w: 300, title: 'Red asignada', icon: 'mdi:ip-network', size: 17, lines: [{ text: '192.168.10.0/24', bold: true }, { text: '254 equipos en total', tone: 'muted' }] },
-  { id: 'off-1', kind: 'device', step: 0, to: 0, at: 0.9, x: 180, y: 290, r: 36, icon: 'mdi:account-group-outline', label: 'Ventas', sub: '40 PCs', tone: 'primary' },
-  { id: 'off-2', kind: 'device', step: 0, to: 0, at: 1.3, x: 450, y: 290, r: 36, icon: 'mdi:account-group-outline', label: 'Contabilidad', sub: '25 PCs', tone: 'violet' },
-  { id: 'off-3', kind: 'device', step: 0, to: 0, at: 1.7, x: 720, y: 290, r: 36, icon: 'mdi:account-group-outline', label: 'Sistemas', sub: '50 PCs', tone: 'green' },
-  { id: 'ln-off-1', kind: 'line', step: 0, to: 0, at: 2.1, points: [[420, 132], [200, 252]], dashed: true, arrow: true },
-  { id: 'ln-off-2', kind: 'line', step: 0, to: 0, at: 2.3, points: [[450, 132], [450, 248]], dashed: true, arrow: true },
-  { id: 'ln-off-3', kind: 'line', step: 0, to: 0, at: 2.5, points: [[480, 132], [700, 252]], dashed: true, arrow: true },
-  { id: 'tag-3', kind: 'sticker', step: 0, to: 0, at: 2.9, x: 770, y: 70, text: '3 oficinas', rotate: 7, tone: 'rose' },
-  { id: 'chip-q', kind: 'chip', step: 0, to: 0, at: 3.5, x: 450, y: 430, tone: 'amber', mono: false, size: 16, text: '¿Qué rango de IP le toca a cada oficina?' },
-
-  /* Paso 2: bits prestados */
-  { id: 'brace-borrow', kind: 'brace', step: 1, to: 1, at: 1.0, x1: 210, x2: 330, y: 188, up: true, tone: 'amber', label: '2 bits prestados → 2² = 4 subredes' },
-  { id: 'bits-oct', kind: 'bits', step: 1, to: 1, at: 0.2, x: 210, y: 195, bits: '11000000', net: 2, cell: 60, cellH: 56, netTone: 'amber', hostTone: 'green' },
-  { id: 'brace-hosts', kind: 'brace', step: 1, to: 1, at: 1.7, x1: 330, x2: 690, y: 258, tone: 'green', label: '6 bits de host → 2⁶ = 64 direcciones' },
-  { id: 'txt-26', kind: 'text', step: 1, to: 1, at: 2.4, x: 450, y: 368, size: 38, weight: 800, mono: true, text: [{ text: '/24 + 2 = ' }, { text: '/26', tone: 'amber' }] },
-  { id: 'chip-mask26', kind: 'chip', step: 1, to: 1, at: 3.0, x: 450, y: 422, text: 'Máscara /26 = 255.255.255.192  (128 + 64)' },
-  { id: 'txt-rule', kind: 'text', step: 1, to: 1, at: 3.6, x: 450, y: 478, size: 15, tone: 'muted', text: 'Regla: el menor n con 2ⁿ ≥ 3 oficinas → n = 2' },
-
-  /* Paso 3: tabla de rangos */
-  { id: 'chip-base', kind: 'chip', step: 2, to: 2, at: 0.1, x: 450, y: 160, size: 14, tone: 'muted', text: 'Todas empiezan con 192.168.10' },
-  {
-    id: 'tbl-ranges', kind: 'table', step: 2, to: 2, at: 0.5, x: 40, y: 190, rowGap: 0.6,
-    cols: [{ label: 'Oficina', w: 170, align: 'start' }, { label: 'Red', w: 120 }, { label: 'Rango para equipos', w: 230 }, { label: 'Broadcast', w: 140 }, { label: 'Gateway', w: 160 }],
-    rows: [
-      ['Ventas', '.0', '.1 – .62', '.63', '.1'],
-      ['Contabilidad', '.64', '.65 – .126', '.127', '.65'],
-      ['Sistemas', '.128', '.129 – .190', '.191', '.129'],
-      ['Libre (crecer)', '.192', '.193 – .254', '.255', '—'],
-    ],
-  },
-  { id: 'chip-jump', kind: 'chip', step: 2, to: 2, at: 3.4, x: 320, y: 445, tone: 'amber', text: 'Salto = 256 − 192 = 64  →  0 · 64 · 128 · 192' },
-  { id: 'tag-gw', kind: 'sticker', step: 2, to: 2, at: 4.0, x: 735, y: 445, text: 'Gateway = 1.ª IP útil', rotate: -5, size: 15, tone: 'rose' },
-
-  /* Paso 4: topología en Packet Tracer */
-  { id: 'r1', kind: 'device', step: 3, at: 0.1, x: 450, y: 75, r: 36, icon: 'mdi:router', label: 'Router 2911', sub: 'R1', tone: 'amber', side: 'left' },
-  { id: 'sw1', kind: 'device', step: 3, at: 0.6, x: 160, y: 260, r: 30, icon: 'mdi:switch', label: 'Switch 2960', sub: 'Ventas', tone: 'primary' },
-  { id: 'sw2', kind: 'device', step: 3, at: 0.9, x: 450, y: 260, r: 30, icon: 'mdi:switch', label: 'Switch 2960', sub: 'Contabilidad', tone: 'violet' },
-  { id: 'sw3', kind: 'device', step: 3, at: 1.2, x: 740, y: 260, r: 30, icon: 'mdi:switch', label: 'Switch 2960', sub: 'Sistemas', tone: 'green' },
-  { id: 'ln-r-sw1', kind: 'line', step: 3, at: 1.5, points: [[420, 95], [185, 240]], tone: 'primary' },
-  { id: 'ln-r-sw2', kind: 'line', step: 3, at: 1.7, points: [[450, 111], [450, 230]], tone: 'violet' },
-  { id: 'ln-r-sw3', kind: 'line', step: 3, at: 1.9, points: [[480, 95], [715, 240]], tone: 'green' },
-  { id: 'if-g00', kind: 'chip', step: 3, at: 2.2, x: 302, y: 168, size: 13, tone: 'primary', text: 'G0/0 · .1' },
-  { id: 'if-g01', kind: 'chip', step: 3, at: 2.5, x: 450, y: 170, size: 13, tone: 'violet', text: 'G0/1 · .65' },
-  { id: 'if-g02', kind: 'chip', step: 3, at: 2.8, x: 598, y: 168, size: 13, tone: 'green', text: 'G0/2 · .129' },
-  { id: 'ln-pc0', kind: 'line', step: 3, at: 3.0, points: [[150, 340], [108, PC_Y - 26]], tone: 'primary' },
-  { id: 'ln-pc1', kind: 'line', step: 3, at: 3.0, points: [[170, 340], [212, PC_Y - 26]], tone: 'primary' },
-  { id: 'ln-pc2', kind: 'line', step: 3, at: 3.0, points: [[440, 340], [398, PC_Y - 26]], tone: 'violet' },
-  { id: 'ln-pc3', kind: 'line', step: 3, at: 3.0, points: [[460, 340], [502, PC_Y - 26]], tone: 'violet' },
-  { id: 'ln-pc4', kind: 'line', step: 3, at: 3.0, points: [[730, 340], [688, PC_Y - 26]], tone: 'green' },
-  { id: 'ln-pc5', kind: 'line', step: 3, at: 3.0, points: [[750, 340], [792, PC_Y - 26]], tone: 'green' },
-  { id: 'pc0', kind: 'device', step: 3, at: 3.3, x: 100, y: PC_Y, r: 24, icon: 'mdi:desktop-classic', label: 'PC0', sub: '.10', tone: 'primary' },
-  { id: 'pc1', kind: 'device', step: 3, at: 3.4, x: 220, y: PC_Y, r: 24, icon: 'mdi:desktop-classic', label: 'PC1', sub: '.11', tone: 'primary' },
-  { id: 'pc2', kind: 'device', step: 3, at: 3.5, x: 390, y: PC_Y, r: 24, icon: 'mdi:desktop-classic', label: 'PC2', sub: '.70', tone: 'violet' },
-  { id: 'pc3', kind: 'device', step: 3, at: 3.6, x: 510, y: PC_Y, r: 24, icon: 'mdi:desktop-classic', label: 'PC3', sub: '.71', tone: 'violet' },
-  { id: 'pc4', kind: 'device', step: 3, at: 3.7, x: 680, y: PC_Y, r: 24, icon: 'mdi:desktop-classic', label: 'PC4', sub: '.140', tone: 'green' },
-  { id: 'pc5', kind: 'device', step: 3, at: 3.8, x: 800, y: PC_Y, r: 24, icon: 'mdi:desktop-classic', label: 'PC5', sub: '.141', tone: 'green' },
-  { id: 'tag-cable', kind: 'sticker', step: 3, to: 3, at: 4.3, x: 780, y: 90, text: 'Cable directo', rotate: 6, size: 15, tone: 'rose' },
-  { id: 'chip-objs', kind: 'chip', step: 3, to: 3, at: 4.8, x: 175, y: 36, size: 13, tone: 'muted', text: 'Router 2911 · Switch 2960 · PC-PT' },
-
-  /* Paso 5: configuración y ping */
-  {
-    id: 'box-cli', kind: 'box', step: 4, at: 0.2, x: 10, y: 10, w: 290, title: 'R1 · CLI', icon: 'mdi:console', tone: 'amber', size: 13,
-    lines: [
-      { text: 'R1(config)# interface g0/0', bold: true },
-      ' ip address 192.168.10.1',
-      '            255.255.255.192',
-      { text: ' no shutdown', tone: 'green', bold: true },
-    ],
-  },
-  {
-    id: 'box-pc0', kind: 'box', step: 4, at: 0.9, x: 570, y: 10, w: 320, title: 'PC0 · IP Configuration', icon: 'mdi:desktop-classic', size: 13,
-    lines: [
-      'IP        192.168.10.10',
-      'Máscara   255.255.255.192',
-      { text: 'Gateway   192.168.10.1', tone: 'amber', bold: true },
-      { text: 'PC0> ping 192.168.10.140', tone: 'cyan', bold: true },
-    ],
-  },
-  { id: 'pkt-ping', kind: 'packet', step: 4, at: 1.8, points: [[100, PC_Y], [160, 260], [450, 75], [740, 260], [680, PC_Y]], tone: 'amber', dur: 4, label: 'ping' },
-  { id: 'tag-reply', kind: 'sticker', step: 4, at: 3.2, x: 590, y: 345, text: 'Reply ✓', rotate: -6, tone: 'green' },
-];
-
-export const w16SubnetSteps = {
-  id: 'w16-w-4',
-  type: 'steps',
-  kicker: 'Ejemplo guiado · Cisco Packet Tracer',
-  icon: 'mdi:lan-connect',
-  title: '¿Qué rango le toca',
-  titleAccent: 'a cada oficina?',
-  steps: subnetSteps,
-  elements: subnetElements,
-  sources: 'Cisco Networking Academy. Packet Tracer 8.2: Router 2911, Switch 2960-24TT y PC-PT · IETF RFC 950 (subredes) · RFC 4632 (CIDR).',
-};
-
 /* =========================================================================
    Semana 15
    ========================================================================= */
@@ -372,14 +249,15 @@ export const w15IntranetSteps = {
   sources: 'IETF RFC 9110 (HTTP: solicitud y respuesta) · Cisco Networking Academy, Introducción a las redes (cliente-servidor).',
 };
 
-/* ------------------- Taller · Tu primera red en Packet Tracer ------------------- */
+/* ------------------- Taller · Caso 1: tu primera red en Packet Tracer ------------------- */
 
 const PT_PC = 330;
 
 export const w15PtGuideSteps = {
   id: 'w15-w-5',
   type: 'steps',
-  kicker: 'Ejemplo guiado · Cisco Packet Tracer',
+  kicker: 'Caso 1 · Guiado · Cisco Packet Tracer',
+  minutes: 15,
   icon: 'mdi:lan',
   title: 'Tu primera red',
   titleAccent: 'en Packet Tracer',
@@ -698,7 +576,7 @@ const BOT_Y = 390;
 export const w15CaseSteps = {
   id: 'w15-w-case',
   type: 'steps',
-  kicker: 'Caso real · Botica Santa Rosa',
+  kicker: 'Caso 2 · Guiado · Botica Santa Rosa',
   icon: 'mdi:store',
   title: 'El plano de la red',
   titleAccent: 'de la botica',
@@ -750,60 +628,4 @@ export const w15CaseSteps = {
     { id: 'tag-intra', kind: 'sticker', step: 4, at: 2.4, x: 640, y: 300, text: 'Intranet ✓', rotate: -6, tone: 'green' },
   ] as StepElement[],
   sources: 'Cisco Packet Tracer 8.2 · Router 2911, Switch 2960, AccessPoint-PT, Printer-PT y Server-PT.',
-};
-
-/* ------------------- Semana 16 · Caso: Ferretería El Constructor ------------------- */
-
-const FER_Y = 390;
-
-export const w16CaseSteps = {
-  id: 'w16-w-case',
-  type: 'steps',
-  kicker: 'Caso real · Ferretería El Constructor',
-  icon: 'mdi:hammer-wrench',
-  title: 'El plano de la red',
-  titleAccent: 'de la ferretería',
-  steps: [
-    { title: 'Tres áreas, tres subredes', text: 'La red <b>192.168.20.0/24</b> se parte en subredes <b>/27</b> (30 equipos cada una): Ventas <b>.0</b>, Almacén <b>.32</b> y Administración <b>.64</b>. Cada área tiene su propio <b>Switch 2960</b>.' },
-    { title: 'El router une las áreas', text: 'El <b>Router 2911</b> tiene un puerto por área. Cada puerto lleva la <b>primera IP útil</b> de su subred: G0/0 = .1, G0/1 = .33 y G0/2 = .65. Esa IP es el <b>gateway</b> del área.' },
-    { title: 'Los equipos y sus IPs', text: 'Cada equipo usa una IP de <b>su</b> subred y el gateway de <b>su</b> área. Ventas: .10 y .11 · Almacén: .42 y .43 · Administración: servidor .70 y PC .74.' },
-    { title: 'Ping dentro y fuera del área', text: 'Entre PCs de la misma área el ping va <b>directo por el switch</b>. Para llegar a otra área pasa <b>por el router</b>: si el gateway está mal, ese ping falla.' },
-    { title: 'Servidor, DNS y web', text: 'El servidor (.70) responde al nombre <b>ferreteria.local</b> gracias al <b>DNS</b>. Desde cualquier área se abre la Intranet en el navegador.' },
-  ] as StepInfo[],
-  elements: [
-    { id: 'chip-mask', kind: 'chip', step: 0, at: 0.1, x: 160, y: 40, size: 14, tone: 'amber', text: '/27 = 255.255.255.224' },
-    { id: 'sw-v', kind: 'device', step: 0, at: 0.3, x: 160, y: 200, r: 30, icon: 'mdi:switch', label: 'Ventas', sub: '192.168.20.0/27', tone: 'primary' },
-    { id: 'sw-a', kind: 'device', step: 0, at: 0.6, x: 450, y: 200, r: 30, icon: 'mdi:switch', label: 'Almacén', sub: '192.168.20.32/27', tone: 'violet' },
-    { id: 'sw-d', kind: 'device', step: 0, at: 0.9, x: 740, y: 200, r: 30, icon: 'mdi:switch', label: 'Administración', sub: '192.168.20.64/27', tone: 'green' },
-
-    { id: 'rt', kind: 'device', step: 1, at: 0.1, x: 450, y: 60, r: 30, icon: 'mdi:router', label: 'R-FERRETERIA', sub: 'Router 2911', side: 'right', tone: 'amber' },
-    { id: 'l-v', kind: 'line', step: 1, at: 0.5, points: [[425, 80], [185, 175]], tone: 'primary', width: 3 },
-    { id: 'l-a', kind: 'line', step: 1, at: 0.6, points: [[450, 90], [450, 170]], tone: 'violet', width: 3 },
-    { id: 'l-d', kind: 'line', step: 1, at: 0.7, points: [[475, 80], [715, 175]], tone: 'green', width: 3 },
-    { id: 'g0', kind: 'chip', step: 1, at: 1.1, x: 305, y: 128, size: 13, tone: 'primary', text: 'G0/0 · .1' },
-    { id: 'g1', kind: 'chip', step: 1, at: 1.3, x: 450, y: 130, size: 13, tone: 'violet', text: 'G0/1 · .33' },
-    { id: 'g2', kind: 'chip', step: 1, at: 1.5, x: 595, y: 128, size: 13, tone: 'green', text: 'G0/2 · .65' },
-
-    { id: 'lv1', kind: 'line', step: 2, at: 0.1, points: [[140, 285], [105, 366]], tone: 'primary' },
-    { id: 'lv2', kind: 'line', step: 2, at: 0.1, points: [[180, 285], [225, 366]], tone: 'primary' },
-    { id: 'la1', kind: 'line', step: 2, at: 0.1, points: [[430, 285], [395, 366]], tone: 'violet' },
-    { id: 'la2', kind: 'line', step: 2, at: 0.1, points: [[470, 285], [505, 366]], tone: 'violet' },
-    { id: 'ld1', kind: 'line', step: 2, at: 0.1, points: [[720, 285], [675, 366]], tone: 'green' },
-    { id: 'ld2', kind: 'line', step: 2, at: 0.1, points: [[760, 285], [795, 366]], tone: 'green' },
-    { id: 'pv1', kind: 'device', step: 2, at: 0.4, x: 100, y: FER_Y, r: 24, icon: 'mdi:desktop-classic', label: 'PC-V1', sub: '.10', tone: 'primary' },
-    { id: 'pv2', kind: 'device', step: 2, at: 0.5, x: 230, y: FER_Y, r: 24, icon: 'mdi:desktop-classic', label: 'PC-V2', sub: '.11', tone: 'primary' },
-    { id: 'pa1', kind: 'device', step: 2, at: 0.6, x: 390, y: FER_Y, r: 24, icon: 'mdi:desktop-classic', label: 'PC-A1', sub: '.42', tone: 'violet' },
-    { id: 'pa2', kind: 'device', step: 2, at: 0.7, x: 510, y: FER_Y, r: 24, icon: 'mdi:desktop-classic', label: 'PC-A2', sub: '.43', tone: 'violet' },
-    { id: 'srv', kind: 'device', step: 2, at: 0.8, x: 670, y: FER_Y, r: 24, icon: 'mdi:server', label: 'Servidor', sub: '.70', tone: 'green' },
-    { id: 'pd1', kind: 'device', step: 2, at: 0.9, x: 800, y: FER_Y, r: 24, icon: 'mdi:desktop-classic', label: 'PC-ADM1', sub: '.74', tone: 'green' },
-    { id: 'tag-gw', kind: 'sticker', step: 2, to: 2, at: 1.6, x: 760, y: 60, text: 'Gateway = el router', rotate: 5, size: 14, tone: 'rose' },
-
-    { id: 'pk-same', kind: 'packet', step: 3, to: 3, at: 0.2, points: [[100, FER_Y], [160, 200], [230, FER_Y]], tone: 'primary', dur: 2.5, label: 'ping' },
-    { id: 'pk-other', kind: 'packet', step: 3, to: 3, at: 1.0, points: [[100, FER_Y], [160, 200], [450, 60], [450, 200], [390, FER_Y]], tone: 'amber', dur: 4, label: 'ping' },
-    { id: 'tag-rt', kind: 'sticker', step: 3, to: 3, at: 1.6, x: 760, y: 60, text: 'Otra área: vía router', rotate: 5, size: 14, tone: 'amber' },
-
-    { id: 'pk-web', kind: 'packet', step: 4, at: 0.2, points: [[390, FER_Y], [450, 200], [450, 60], [740, 200], [670, FER_Y]], tone: 'green', dur: 4, label: 'ferreteria.local' },
-    { id: 'tag-web', kind: 'sticker', step: 4, at: 1.6, x: 760, y: 60, text: 'DNS + Web ✓', rotate: 5, size: 15, tone: 'green' },
-  ] as StepElement[],
-  sources: 'Cisco Packet Tracer 8.2 · Router 2911, Switch 2960, Server-PT (HTTP y DNS) · IETF RFC 950 (subredes).',
 };

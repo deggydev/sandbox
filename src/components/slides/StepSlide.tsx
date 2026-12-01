@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import { Icon } from '@iconify/react';
 import { useStepNav } from '../presentation/stepNavigation';
+import { ClassTimer } from './interactive';
 import './steps.css';
 
 /* =========================================================================
@@ -62,6 +63,8 @@ interface StepSlideProps {
   elements?: StepElement[];
   stage?: { w: number; h: number };
   sources?: string;
+  /** Minutos del temporizador (ejercicios guiados). */
+  minutes?: number;
 }
 
 /* ---------------- Colores (todo sale del tema) ---------------- */
@@ -510,6 +513,7 @@ export function StepSlide({
   elements = [],
   stage = { w: 900, h: 500 },
   sources,
+  minutes,
 }: StepSlideProps) {
   const n = Math.max(1, steps.length);
   const { register, entry } = useStepNav();
@@ -569,7 +573,10 @@ export function StepSlide({
   return (
     <div className="slide-shell slide-shell--content st-slide flex-1">
       <div className="slide-heading">
-        <div className="slide-kicker mb-2"><Icon icon={icon} /> {kicker}</div>
+        <div className="st-head-row">
+          <div className="slide-kicker mb-2"><Icon icon={icon} /> {kicker}</div>
+          {minutes && <ClassTimer minutes={minutes} />}
+        </div>
         <h2 className="slide-title text-2xl sm:text-3xl md:text-4xl font-extrabold leading-tight">
           {title} {titleAccent && <em className="st-accent">{titleAccent}</em>}
         </h2>
