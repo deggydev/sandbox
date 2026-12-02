@@ -212,7 +212,6 @@ interface CompareSlideProps {
 }
 
 export function CompareSlide({ title, kicker = 'Compara y diferencia', content, cards = [] }: CompareSlideProps) {
-  const [open, setOpen] = useState<number | null>(null);
   const cols = cards.length >= 4 ? 'sm:grid-cols-2 xl:grid-cols-4' : cards.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2';
   return (
     <div className="slide-shell slide-shell--content flex-1 flex flex-col p-4 sm:p-8 md:p-10 lg:p-14 h-full overflow-y-auto custom-slide-scroll gap-5 sm:gap-7">
@@ -221,17 +220,12 @@ export function CompareSlide({ title, kicker = 'Compara y diferencia', content, 
         <h2 className="slide-title text-2xl sm:text-4xl md:text-5xl font-extrabold">{title}</h2>
         {content && <p className="slide-copy text-base sm:text-lg md:text-xl text-[var(--color-app-muted)] mt-3 max-w-4xl" dangerouslySetInnerHTML={{ __html: content }} />}
       </div>
-      <div className={`grid gap-4 sm:gap-5 ${cols} items-start`}>
+      <div className={`grid gap-4 sm:gap-5 ${cols} items-stretch`}>
         {cards.map((card, i) => {
-          const isOpen = open === i;
           return (
-            <button
+            <div
               key={i}
-              type="button"
-              onMouseUp={blurOnPointer}
-              onClick={() => setOpen(isOpen ? null : i)}
-              aria-expanded={isOpen}
-              className={`compare-card slide-panel stagger-item ${isOpen ? 'is-open' : ''}`}
+              className="compare-card slide-panel stagger-item"
               style={{ ['--i' as string]: i }}
             >
               <div className="compare-card-visual">
@@ -251,26 +245,17 @@ export function CompareSlide({ title, kicker = 'Compara y diferencia', content, 
                 </div>
                 <p className="slide-rich-text text-sm sm:text-base text-[var(--color-app-muted)] leading-relaxed" dangerouslySetInnerHTML={{ __html: card.text }} />
                 {card.details && card.details.length > 0 && (
-                  <>
-                    <div className="compare-card-details">
-                      <div>
-                        <ul className="mt-2 grid gap-1.5 border-t border-[var(--color-app-border)] pt-3">
-                          {card.details.map((d, j) => (
-                            <li key={j} className="flex gap-2 text-sm sm:text-base">
-                              <Icon icon="mdi:check-circle" className="text-emerald-500 shrink-0 mt-0.5" />
-                              <span className="slide-rich-text" dangerouslySetInnerHTML={{ __html: d }} />
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                    <span className="mt-1 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[var(--color-app-primary)]">
-                      <Icon icon={isOpen ? 'mdi:chevron-up' : 'mdi:chevron-down'} /> {isOpen ? 'Ocultar' : 'Ver más'}
-                    </span>
-                  </>
+                  <ul className="mt-2 grid gap-1.5 border-t border-[var(--color-app-border)] pt-3">
+                    {card.details.map((d, j) => (
+                      <li key={j} className="flex gap-2 text-sm sm:text-base">
+                        <Icon icon="mdi:check-circle" className="text-emerald-500 shrink-0 mt-0.5" />
+                        <span className="slide-rich-text" dangerouslySetInnerHTML={{ __html: d }} />
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </div>
-            </button>
+            </div>
           );
         })}
       </div>

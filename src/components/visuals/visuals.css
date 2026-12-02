@@ -626,16 +626,11 @@
   flex-direction: column;
   text-align: left;
   overflow: hidden;
-  cursor: pointer;
   color: var(--app-text);
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s, box-shadow 0.3s;
 }
 
 .compare-card:hover { transform: translateY(-4px); }
-.compare-card.is-open {
-  border-color: var(--app-primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-primary) 25%, transparent), 0 24px 60px -36px var(--app-primary);
-}
 
 .compare-card-visual {
   height: 9.5rem;
@@ -645,15 +640,6 @@
   padding: 0.5rem;
   background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--app-primary) 12%, transparent), transparent 70%);
 }
-
-.compare-card-details {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.compare-card.is-open .compare-card-details { grid-template-rows: 1fr; }
-.compare-card-details > div { overflow: hidden; }
 
 .icon-float {
   animation: ab-float 5s ease-in-out infinite;
